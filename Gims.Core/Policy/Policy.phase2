@@ -1,0 +1,93 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Gims.Core.Policy;
+
+/// <summary>
+/// Phase 2 behavior extension for Policy:
+/// - Endorsement-driven changes
+/// - Draft → Approved → Effective lifecycle
+/// - One active endorsement at a time
+/// - Immutable policy versions created only at Effective
+/// </summary>
+public partial class Policy
+{
+    // ============================
+    // Phase 2 State
+    // ============================
+
+    public Endorsement? ActiveEndorsement { get; private set; }
+
+    private readonly List<PolicyVersion> _versions = new();
+    public IReadOnlyCollection<PolicyVersion> Versions => _versions;
+
+    public Guid? CurrentVersionId { get; private set; }
+
+    // ============================
+    // Phase 2 Operations
+    // ============================
+
+    public Endorsement CreateEndorsement(
+        EndorsementCategory category,
+        DateOnly requestedEffectiveDate,
+        string reason)
+    {
+        if (ActiveEndorsement != null && ActiveEndorsement.IsActiveWorkItem())
+        {
+            throw new InvalidOperationException(
+                "Only one Draft or Approved endorsement may exist at a time.");
+        }
+
+        ActiveEndorsement = new Endorsement(
+            category,
+            requestedEffectiveDate,
+            reason);
+
+        return ActiveEndorsement;
+    }
+
+    public void ApproveActiveEndorsement()
+    {
+        if (ActiveEndorsement == null)
+            throw new InvalidOperationException("No active endorsement exists.");
+
+        ActiveEndorsement.Approve();
+    }
+
+    public PolicyVersion MakeActiveEndorsementEffective(
+        Func<Policy, Endorsement, PolicyVersion> buildNextVersion)
+    {
+        if (ActiveEndorsement == null)
+            throw new InvalidOperationException("No active endorsement exists.");
+
+        if (ActiveEndorsement.State != EndorsementState.Approved)
+            throw new InvalidOperationException(
+                "Endorsement must be Approved before becoming Effective.");
+
+        ActiveEndorsement.MakeEffective();
+
+        var nextVersion = buildNextVersion(this, ActiveEndorsement);
+
+        // Enforce one-version-per-endorsement
+        _versions.Add(nextVersion);
+        CurrentVersionId = nextVersion.Id;
+
+        // Serial processing rule
+        ActiveEndorsement = null;
+
+        return nextVersion;
+    }
+
+    // ============================
+    // Helpers
+    // ============================
+
+    public PolicyVersion? GetCurrentVersion()
+    {
+        if (CurrentVersionId == null) return null;
+        return _versions.Single(v => v.Id == CurrentVersionId);
+    }
+}
