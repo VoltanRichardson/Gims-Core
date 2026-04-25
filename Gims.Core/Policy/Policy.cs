@@ -1,8 +1,10 @@
-﻿namespace Gims.Core.Policy;
+﻿ using Gims.Core.Policy.Entities;
+using Gims.Core.Policy.Enums;
+using Gims.Core.Policy.ValuObjects;
 
-using Gims.Core.Party;
+namespace Gims.Core.Policy;
 
-public class Policy
+public partial class Policy
 {
     public Guid PolicyId { get; private set; }
     public PolicyNumber PolicyNumber { get; private set; }
@@ -11,12 +13,53 @@ public class Policy
     private readonly List<InsureItemGroup> _itemGroups = new();
     public IReadOnlyCollection<InsureItemGroup> ItemGroups => _itemGroups;
 
-    private Policy() { }
-
+    private Policy() { } // EF
     public Policy(PolicyNumber number, PolicyPeriod period)
     {
         PolicyId = Guid.NewGuid();
         PolicyNumber = number;
         PolicyPeriod = period;
+    }
+    // Phase 2 fields
+    public Endorsement? ActiveEndorsement { get; private set; }
+
+    private readonly List<PolicyVersion> _versions = new();
+    public IReadOnlyCollection<PolicyVersion> Versions => _versions;
+
+    public Guid? CurrentVersionId { get; private set; }   
+
+    public Endorsement CreateEndorsement(EndorsementCategory category, DateOnly requestedEffectiveDate, string reason)
+    {
+        if (ActiveEndorsement != null && ActiveEndorsement.IsActiveWorkItem())
+            throw new InvalidOperationException("Only one Draft/Approved endorsement may exist at a time.");
+
+        ActiveEndorsement = new Endorsement(category, requestedEffectiveDate, reason);
+        return ActiveEndorsement;
+    }
+
+    public void ApproveActiveEndorsement()
+    {   
+        if (ActiveEndorsement == null) throw new InvalidOperationException("No active endorsement.");
+        ActiveEndorsement.Approve();
+    }
+
+    public PolicyVersion MakeActiveEndorsementEffective(Func<Policy, Endorsement, PolicyVersion> buildNextVersion)
+    {
+        if (ActiveEndorsement == null) throw new InvalidOperationException("No active endorsement.");
+        if (ActiveEndorsement.State != EndorsementState.Approved)
+            throw new InvalidOperationException("Endorsement must be Approved before becoming Effective.");
+
+        ActiveEndorsement.MakeEffective();
+
+        var next = buildNextVersion(this, ActiveEndorsement);
+
+        // Enforce the “<= one policy year” constraint at version creation time
+        _ = PolicyTerm.Create(next.EffectiveFrom, next.EffectiveTo);
+
+        _versions.Add(next);
+        CurrentVersionId = next.Id;
+
+        ActiveEndorsement = null;
+        return next;
     }
 }

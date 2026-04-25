@@ -12,19 +12,26 @@
 	<PropertyGroup>
 		<EnableNETAnalyzers>false</EnableNETAnalyzers>
 	</PropertyGroup>
+
+	<ItemGroup>
+	  <Compile Remove="NewFolder\**" />
+	  <Content Remove="NewFolder\**" />
+	  <EmbeddedResource Remove="NewFolder\**" />
+	  <None Remove="NewFolder\**" />
+	</ItemGroup>
 	
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="Claims\" />
     <Folder Include="Common\Enums\" />
-    <Folder Include="Common\Interfaces\" />
-    <Folder Include="Common\Extensions\" />
     <Folder Include="Common\ValueObjects\" />
     <Folder Include="Customer\" />
-    <Folder Include="Claims\" />
     <Folder Include="Billing\" />
+    <Folder Include="Policy\Aggregates\" />
+    <Folder Include="Policy\Events\" />
     <Folder Include="Report\" />
     <Folder Include="SysMan\Pages\" />
   </ItemGroup>

@@ -1,4 +1,4 @@
-﻿namespace Gims.Core.Policy;
+﻿namespace Gims.Core.Policy.Interfaces;
 
 public interface IPolicyRepository
 {
