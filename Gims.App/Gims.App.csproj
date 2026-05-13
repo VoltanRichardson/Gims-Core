@@ -14,13 +14,13 @@
   <ItemGroup>
     <Folder Include="Configuration\" />
     <Folder Include="Layout\" />
-    <Folder Include="Modules\Quotation\Components\" />
-    <Folder Include="Modules\Quotation\Config\" />
-    <Folder Include="Modules\Quotation\Pages\" />
-    <Folder Include="Modules\Risk\" />
-    <Folder Include="Modules\Policy\" />
+    <Folder Include="Customer\" />
+    <Folder Include="Quotation\Components\" />
+    <Folder Include="Quotation\Config\" />
+    <Folder Include="Quotation\Pages\" />
     <Folder Include="ModuleConfigProvider\" />
-    <Folder Include="Modules\SysMan\Services\" />
+    <Folder Include="Risk\" />
+    <Folder Include="SysMan\Services\" />
     <Folder Include="Services\" />
     <Folder Include="Pages\" />
     <Folder Include="Sidebar\" />

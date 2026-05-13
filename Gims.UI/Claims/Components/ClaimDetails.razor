@@ -1,0 +1,154 @@
+﻿@using System.Net.Http.Json
+@using Gims.Contracts.Claims.Dtos
+@inject HttpClient Http
+
+@if (_loading)
+{
+    <p>Loading...</p>
+}
+else if (!string.IsNullOrWhiteSpace(_error))
+{
+    <p style="color:red">@_error</p>
+    <button @onclick="OnBackClicked">← Back</button>
+}
+else if (_claim is null)
+{
+    <p>Claim not found.</p>
+    <button @onclick="OnBackClicked">← Back</button>
+}
+else
+{
+    <div class="claim-details">
+
+        <button @onclick="OnBackClicked">← Back</button>
+
+        <h3>Claim Details</h3>
+
+        <div style="display:grid; grid-template-columns: 160px 1fr; gap:6px 14px; margin-top:10px;">
+            <div><b>Policy:</b></div>
+            <div>@_claim.PolicyNumber</div>
+
+            <div><b>Status:</b></div>
+            <div>@_claim.Status</div>
+
+            <div><b>Loss Date:</b></div>
+            <div>@_claim.LossDate</div>
+
+            <div><b>Description:</b></div>
+            <div>@_claim.Description</div>
+
+            @if (!string.IsNullOrWhiteSpace(_claim.DenialReason))
+            {
+                <div><b>Denial Reason:</b></div>
+                <div>@_claim.DenialReason</div>
+            }
+        </div>
+
+        <h4 style="margin-top:18px;">History</h4>
+
+        @if (_historyLoading)
+        {
+            <p>Loading history...</p>
+        }
+        else if (!string.IsNullOrWhiteSpace(_historyError))
+        {
+            <p style="color:red">@_historyError</p>
+        }
+        else if (_history is null || _history.Count == 0)
+        {
+            <p>No history recorded.</p>
+        }
+        else
+        {
+            <ul style="padding-left: 18px;">
+                @foreach (var h in _history)
+                {
+                    <li style="margin-bottom: 6px;">
+                        <b>@h.FromStatus</b> → <b>@h.ToStatus</b>
+                        <span style="color:#666;">
+                            (@h.OccurredAtUtc.ToString("yyyy-MM-dd HH:mm:ss") UTC)
+                        </span>
+                        <div style="color:#444; margin-left: 10px;">
+                            <span><b>Actor:</b> @h.Actor</span>
+                            @if (!string.IsNullOrWhiteSpace(h.Notes))
+                            {
+                                <span> — <b>Notes:</b> @h.Notes</span>
+                            }
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+
+    </div>
+}
+
+@code {
+    [Parameter] public Guid ClaimId { get; set; }
+    [Parameter] public EventCallback OnBack { get; set; }
+
+    private ClaimViewDto? _claim;
+    private List<ClaimHistoryDto>? _history;
+
+    private bool _loading;
+    private string? _error;
+
+    private bool _historyLoading;
+    private string? _historyError;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        _loading = true;
+        _error = null;
+        _claim = null;
+
+        _historyLoading = true;
+        _historyError = null;
+        _history = null;
+
+        try
+        {
+            _claim = await Http.GetFromJsonAsync<ClaimViewDto>($"api/claims/{ClaimId}");
+        }
+        catch (Exception ex)
+        {
+            _error = $"Failed to load claim: {ex.Message}";
+        }
+        finally
+        {
+            _loading = false;
+        }
+
+        // Only load history if claim loaded
+        if (_claim is not null)
+        {
+            try
+            {
+                _history = await Http.GetFromJsonAsync<List<ClaimHistoryDto>>($"api/claims/{ClaimId}/history");
+            }
+            catch (Exception ex)
+            {
+                _historyError = $"Failed to load history: {ex.Message}";
+            }
+            finally
+            {
+                _historyLoading = false;
+            }
+        }
+        else
+        {
+            _historyLoading = false;
+        }
+    }
+
+    private async Task OnBackClicked()
+    {
+        if (OnBack.HasDelegate)
+            await OnBack.InvokeAsync();
+    }
+}

@@ -1,4 +1,4 @@
-﻿using Gims.App.Modules.SysMan.Dto;
+﻿using Gims.App.SysMan.Dto;
 using System.Net.Http.Json;
 using static System.Net.WebRequestMethods;
 

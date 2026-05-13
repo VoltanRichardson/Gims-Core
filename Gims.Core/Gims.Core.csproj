@@ -19,13 +19,16 @@
 	  <EmbeddedResource Remove="NewFolder\**" />
 	  <None Remove="NewFolder\**" />
 	</ItemGroup>
+
+	<ItemGroup>
+	  <None Remove="Policy\Policy.phase2" />
+	</ItemGroup>
 	
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Claims\" />
     <Folder Include="Common\Enums\" />
     <Folder Include="Common\ValueObjects\" />
     <Folder Include="Customer\" />

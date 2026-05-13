@@ -12,7 +12,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Common\" />
+    <Folder Include="Requests\Claims\" />
     <Folder Include="UI\Navigation\" />
     <Folder Include="SysMan\" />
     <Folder Include="UI\ViewModels\" />

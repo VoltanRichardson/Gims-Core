@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Gims.App.Modules.SysMan.Dto;
+using Gims.App.SysMan.Dto;
 
     [ApiController]
     [Route("api/sysman/registry")]

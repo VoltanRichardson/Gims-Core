@@ -11,17 +11,23 @@
     <ProjectReference Include="..\Gims.Contracts\Gims.Contracts.csproj" />
     <ProjectReference Include="..\Gims.Core\Gims.Core.csproj" />
     <ProjectReference Include="..\Gims.Infrastructure\Gims.Infrastructure.csproj" />
+	<ProjectReference Include="..\Gims.Api\Gims.Api.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Modules\SysMan\AccessControl\Permission\" />
-    <Folder Include="Modules\SysMan\AccessControl\Users\" />
-    <Folder Include="Modules\SysMan\Products\" />
-    <Folder Include="Modules\SysMan\WorkFlow\" />
-    <Folder Include="Modules\Workspace\" />
+    <Folder Include="Portal\Components\" />
+    <Folder Include="SysMan\AccessControl\Permission\" />
+    <Folder Include="SysMan\AccessControl\Users\" />
+    <Folder Include="SysMan\Products\" />
+    <Folder Include="SysMan\WorkFlow\" />
+    <Folder Include="Workspace\Components\" />
   </ItemGroup>
 
   <ItemGroup>
+		<PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.12">
+		  <PrivateAssets>all</PrivateAssets>
+		  <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+		</PackageReference>
 		<PackageReference Include="Microsoft.FluentUI.AspNetCore.Components" Version="4.7.0" />
 		<PackageReference Include="Unity" Version="5.11.10" />
 	</ItemGroup>

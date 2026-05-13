@@ -1,5 +1,5 @@
 ﻿using System.Net.Http.Json;
-using Gims.App.Modules.SysMan.Dto;
+using Gims.App.SysMan.Dto;
 using Gims.Contracts.Dto;
 
 namespace Gims.UI.Services

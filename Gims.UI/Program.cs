@@ -2,8 +2,11 @@ using Gims.App.AppState;
 using Gims.UI;
 using Gims.UI.Components;
 using Gims.UI.Registry;
-using Gims.UI.ShellUI.Workspace;
 using Microsoft.FluentUI.AspNetCore.Components;
+using Gims.Infrastructure.EF;
+using Microsoft.EntityFrameworkCore;
+using Gims.App.Claims.Handlers;
+using Gims.UI.Workspace;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -26,6 +29,12 @@ builder.Services.AddScoped<AppState>();
 builder.Services.AddSingleton<UiSessionState>();
 builder.Services.AddScoped<UserInterfaceState>();
 
+// Claims Handlers
+builder.Services.AddScoped<AssessClaimHandler>();
+builder.Services.AddScoped<AcceptClaimHandler>();
+builder.Services.AddScoped<DenyClaimHandler>();
+builder.Services.AddScoped<CloseClaimHandler>();
+
 // ------------------------------------------------------------
 // 2. WorkspaceController (CONSTRUCTION ONLY — NO LOGIC HERE)
 // ------------------------------------------------------------
@@ -43,10 +52,39 @@ builder.Services.AddSingleton<WorkspaceController>(sp =>
     return wc;
 });
 
+builder.Services.AddControllers();
+
+builder.Services.AddDbContext<GimsDbContext>(options =>
+{
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
+});
+
 // ------------------------------------------------------------
 // 3. Build the app
 // ------------------------------------------------------------
 var app = builder.Build();
+
+app.UseExceptionHandler(errorApp =>
+{
+    errorApp.Run(async context =>
+    {
+        context.Response.ContentType = "application/json";
+
+        var feature = context.Features.Get<Microsoft.AspNetCore.Diagnostics.IExceptionHandlerFeature>();
+        var ex = feature?.Error;
+
+        context.Response.StatusCode = ex switch
+        {
+            ArgumentException => 400,
+            InvalidOperationException => 400,
+            _ => 500
+        };
+
+        var response = new { error = ex?.Message ?? "An unexpected error occurred" };
+
+        await context.Response.WriteAsJsonAsync(response);
+    });
+});
 
 // ------------------------------------------------------------
 // 4. Initialize WorkspaceController AFTER host is built
@@ -64,12 +102,22 @@ Console.WriteLine(">>> App Startup: WorkspaceController initialization complete"
 // ------------------------------------------------------------
 // 5. Standard pipeline
 // ------------------------------------------------------------
+
 app.UseHttpsRedirection();
-app.UseAntiforgery();
 
-app.MapStaticAssets();
-app.UseStaticFiles();
+app.UseStaticFiles();   // serve static files
 
+app.UseRouting();       // ✅ MUST come before mapping endpoints
+
+app.UseAuthentication();    // (keep if you use Identity)
+app.UseAuthorization();     // (keep if you use Identity)
+
+app.UseAntiforgery();       // ✅ AFTER auth
+
+// ✅ MAP CONTROLLERS FIRST (important)
+app.MapControllers();
+
+// ✅ THEN MAP BLAZOR / UI
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 

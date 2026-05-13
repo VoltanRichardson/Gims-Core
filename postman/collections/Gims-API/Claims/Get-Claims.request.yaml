@@ -1,0 +1,52 @@
+$kind: http-request
+name: Get Claims
+method: GET
+url: 'https://localhost:7217/api/claims'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const res = pm.response.json();
+      const items = res.items || [];
+
+      const template = `
+      <style>
+        body { font-family: sans-serif; padding: 12px; }
+        h3 { margin-bottom: 8px; color: #333; }
+        table { border-collapse: collapse; width: 100%; font-size: 13px; }
+        th { background: #f0f0f0; text-align: left; padding: 8px 10px; border-bottom: 2px solid #ddd; }
+        td { padding: 7px 10px; border-bottom: 1px solid #eee; vertical-align: top; }
+        tr:hover td { background: #fafafa; }
+        .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: bold; color: #fff; }
+        .Registered { background: #3b82f6; }
+        .Assessed { background: #f97316; }
+        .Accepted { background: #22c55e; }
+        .Denied { background: #ef4444; }
+        .Closed { background: #9ca3af; }
+      </style>
+      <h3>Claims &mdash; {{totalCount}} total</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Policy Number</th>
+            <th>Status</th>
+            <th>Incident Type</th>
+            <th>Loss Date</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{#each items}}
+          <tr>
+            <td>{{policyNumber}}</td>
+            <td><span class="badge {{status}}">{{status}}</span></td>
+            <td>{{incidentTypeCode}}</td>
+            <td>{{lossDate}}</td>
+            <td>{{description}}</td>
+          </tr>
+          {{/each}}
+        </tbody>
+      </table>
+      `;
+
+      pm.visualizer.set(template, { items: items, totalCount: res.totalCount });

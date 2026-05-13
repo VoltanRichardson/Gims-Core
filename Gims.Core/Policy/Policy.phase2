@@ -1,8 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Gims.Core.Policy;
 
@@ -36,16 +34,9 @@ public partial class Policy
         string reason)
     {
         if (ActiveEndorsement != null && ActiveEndorsement.IsActiveWorkItem())
-        {
-            throw new InvalidOperationException(
-                "Only one Draft or Approved endorsement may exist at a time.");
-        }
+            throw new InvalidOperationException("Only one Draft or Approved endorsement may exist at a time.");
 
-        ActiveEndorsement = new Endorsement(
-            category,
-            requestedEffectiveDate,
-            reason);
-
+        ActiveEndorsement = new Endorsement(category, requestedEffectiveDate, reason);
         return ActiveEndorsement;
     }
 
@@ -64,18 +55,17 @@ public partial class Policy
             throw new InvalidOperationException("No active endorsement exists.");
 
         if (ActiveEndorsement.State != EndorsementState.Approved)
-            throw new InvalidOperationException(
-                "Endorsement must be Approved before becoming Effective.");
+            throw new InvalidOperationException("Endorsement must be Approved before becoming Effective.");
 
         ActiveEndorsement.MakeEffective();
 
         var nextVersion = buildNextVersion(this, ActiveEndorsement);
 
-        // Enforce one-version-per-endorsement
+        // One-version-per-endorsement
         _versions.Add(nextVersion);
         CurrentVersionId = nextVersion.Id;
 
-        // Serial processing rule
+        // Serial processing
         ActiveEndorsement = null;
 
         return nextVersion;
@@ -90,4 +80,7 @@ public partial class Policy
         if (CurrentVersionId == null) return null;
         return _versions.Single(v => v.Id == CurrentVersionId);
     }
+
+    public int NextVersionNumber()
+        => _versions.Count == 0 ? 1 : _versions.Max(v => v.VersionNumber) + 1;
 }
