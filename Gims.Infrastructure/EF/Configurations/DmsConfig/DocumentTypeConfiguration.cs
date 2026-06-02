@@ -19,5 +19,4 @@ namespace Gims.Infrastructure.EF.Configurations.Dms
             builder.Property(dt => dt.Description)
                    .HasMaxLength(500);
         }
-    }
-}
+    }}

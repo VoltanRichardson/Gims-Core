@@ -4,9 +4,11 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Gims.UI.ShellUI
+namespace Gims.Core.Policy.Entities.Policy;
+
+public enum PolicyStatus
 {
-    internal class ShellRegistry
-    {
-    }
+    Active = 1,
+    Cancelled = 2,
+    Expired = 3
 }

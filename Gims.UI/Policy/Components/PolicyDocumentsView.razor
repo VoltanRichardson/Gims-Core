@@ -1,0 +1,9 @@
+﻿@using Gims.Contracts.Policy
+@using Gims.UI.Workspace
+
+<h3>Policy Documents View</h3>
+
+@code {
+    [Parameter] public PolicySummaryDto? Summary { get; set; }
+}
+<h3>Documents for @Summary?.PolicyId</h3>

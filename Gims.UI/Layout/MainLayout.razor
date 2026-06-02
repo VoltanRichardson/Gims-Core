@@ -1,12 +1,9 @@
 ﻿@inherits LayoutComponentBase
+@using Gims.UI.Workspace
+@using Gims.UI.Portal
+
 @namespace Gims.UI.Layout
-@using Gims.UI.ShellUI
-@using Gims.UI.ShellUI.Workspace
 
 <PortalShell>
-    <ShellChrome>
-        <WorkspaceShell>
-            @Body
-        </WorkspaceShell>
-    </ShellChrome>
+    @Body
 </PortalShell>

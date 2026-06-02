@@ -1,0 +1,134 @@
+﻿@using Microsoft.AspNetCore.Components.Web
+@using Gims.UI.Workspace
+@using Gims.Contracts.Policy
+@inject WorkspaceController Workspace
+
+<div class="summary-layout">
+
+    <!-- ✅ POLICY STATUS -->
+    <div class="card full">
+        <h3>Policy Status</h3>
+
+        <div class="summary-row">
+            <span>Status</span>
+            <strong>Active</strong>
+        </div>
+
+        <div class="summary-row">
+            <span>Effective</span>
+            <strong>01 Jan 2025</strong>
+        </div>
+
+        <div class="summary-row">
+            <span>Expiry</span>
+            <strong>31 Dec 2025</strong>
+        </div>
+    </div>
+
+    <!-- ✅ FINANCIAL + RISK -->
+    <div class="split">
+        <div class="card clickable"
+             @onclick='() => Navigate("financial")'>
+
+            <h3>Financial</h3>
+            <div class="summary-row">
+                <span>Gross Premium</span>
+                <strong>$1,200</strong>
+            </div>
+            <div class="summary-row">
+                <span>Ceded</span>
+                <strong>$700</strong>
+            </div>
+            <div class="summary-row highlight">
+                <span>Net Retained</span>
+                <strong>$500</strong>
+            </div>
+        </div>
+        <div class="card clickable"
+             @onclick='() => Navigate("risks")'>
+
+            <h3>Risk Overview</h3>
+
+            <div class="summary-row">
+                <span>Total Risks</span>
+                <strong>2</strong>
+            </div>
+
+            <div class="summary-row">
+                <span>Total Value</span>
+                <strong>$250,000</strong>
+            </div>
+
+            <div class="summary-row">
+                <span>Main Risk</span>
+                <strong>Motor Vehicle</strong>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ✅ BILLING + ENDORSEMENTS -->
+    <div class="split">
+        <div class="card clickable"
+             @onclick='() => Navigate("billing")'>
+
+            <h3>Billing</h3>
+
+            <div class="summary-row">
+                <span>Current Balance</span>
+                <strong>$150</strong>
+            </div>
+
+            <div class="summary-row">
+                <span>Last Payment</span>
+                <strong>15 Feb 2025</strong>
+            </div>
+
+            <div class="summary-row">
+                <span>Next Due</span>
+                <strong>15 Mar 2025</strong>
+            </div>
+        </div>
+
+        <div class="card clickable"
+            @onclick='() => Navigate("endorsements")'>
+            <h3> Endorsement</h3>
+            <div class="summary-row">
+                <span>Next Due</span>
+                <strong>15 Mar 2025</strong>
+            </div>
+        </div>
+    </div>
+ </div>
+@code {
+    // [Parameter] public Guid PolicyId { get; set; }
+        
+    [Parameter] public PolicySummaryDto? Summary { get; set; }
+
+    [Parameter] public EventCallback<string> OnNavigateTab { get; set; }
+   
+    private string PolicyNumber =>
+        Get<string?>("PolicyNumber") ?? "(Unknown)";
+
+    private string CustomerName =>
+        Get<string?>("CustomerName") ?? "(Unknown)";
+
+    private T Get<T>(string key)
+    {
+        var p = Workspace.CurrentParameters;
+
+        if (p.TryGetValue(key, out var value) && value is T typed)
+            return typed;
+
+        return default!;
+    }
+    private async Task Navigate(string tab)
+    {
+        if (OnNavigateTab.HasDelegate)
+            await OnNavigateTab.InvokeAsync(tab);
+    }
+    // private void HandleSummaryNavigation(string tab)
+    // {
+    //     SetTab(tab);
+    // }
+}

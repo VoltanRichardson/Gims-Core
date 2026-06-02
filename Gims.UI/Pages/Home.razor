@@ -1,9 +1,13 @@
 ﻿@page "/"
-@using Gims.UI.Dashboard
-@using Gims.UI.ShellUI
-@using Gims.UI.Layout   
 
-@layout MainLayout
-<h2>Home Page</h2>
-<h2 class="portal-title">Welcome to the GIMS Portal</h2>
+@using Gims.UI.Workspace
+@using Microsoft.AspNetCore.Components.Web
 
+
+<div class="workspace-root">
+
+    <WorkspaceTab />
+
+    <WorkspaceShell />
+
+</div>

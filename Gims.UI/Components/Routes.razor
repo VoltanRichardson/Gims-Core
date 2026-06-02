@@ -1,8 +1,8 @@
 ﻿@using Gims.UI.Layout
-@using Gims.UI.ShellUI
-@using Gims.UI.ShellUI.Workspace
+@using Gims.UI.Workspace
 
-<Router AppAssembly="@typeof(Program).Assembly">
+<Router AppAssembly="@typeof(Program).Assembly"
+        @rendermode="RenderMode.InteractiveServer">
     <Found Context="routeData">
            <RouteView RouteData="@routeData"
             DefaultLayout="@typeof(MainLayout)" />
@@ -12,20 +12,3 @@
         <p>Page not found.</p>
     </NotFound>
 </Router>
-
-@* <Router AppAssembly="@typeof(Program).Assembly">
-    <Found Context="routeData">
-        <PortalShell>
-            <ShellChrome>
-                <WorkspaceHost>
-                    <RouteView RouteData="@routeData"
-                               DefaultLayout="@typeof(MainLayout)" />
-                </WorkspaceHost>
-            </ShellChrome>
-        </PortalShell>
-    </Found>
-
-    <NotFound>
-        <p>Page not found.</p>
-    </NotFound>
-</Router> *@

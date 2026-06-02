@@ -1,0 +1,324 @@
+﻿@using Gims.UI.Workspace
+@using Microsoft.AspNetCore.Components.Web
+@inject WorkspaceController Workspace
+@implements IDisposable
+
+<h3>Policy Administration</h3>
+
+<div class="policy-filters">
+
+    <!-- ✅ SEARCH -->
+    <input type="text"
+           placeholder="Search (customer, policy...)"
+           @bind="SearchText"
+           @bind:event="oninput" />
+
+    <!-- ✅ PRODUCT FILTER -->
+    <select @bind="SelectedProduct">
+        <option value="">All Products</option>
+
+        @foreach (var product in ProductOptions)
+        {
+            <option value="@product">@product</option>
+        }
+    </select>
+
+    <!-- ✅ STATUS FILTER -->
+    <select @bind="SelectedStatus">
+        <option value="">All Status</option>
+        <option value="Active">Active</option>
+        <option value="Expired">Expired</option>
+        <option value="Cancelled">Cancelled</option>
+    </select>
+
+    <!-- ✅ CLEAR -->
+    <button @onclick="ClearFilters">
+        Clear Filters
+    </button>
+
+  <p class="result-count">
+        Showing @FilteredPolicies.Count policies
+    </p>
+
+
+</div>
+
+<table class="policy-table">
+    <thead>
+        <tr>
+           
+            <th @onclick='() => SortBy("PolicyNumber")'>
+                Policy #
+                @if (_sortColumn == "PolicyNumber")
+                {
+                    <span>@(_sortAscending ? "▲" : "▼")</span>
+                }
+            </th>
+
+            
+            <th @onclick='() => SortBy("CustomerName")'>
+                Customer
+                @if (_sortColumn == "CustomerName")
+                {
+                    <span>@(_sortAscending ? "▲" : "▼")</span>
+                }
+            </th>
+            <th @onclick='() => SortBy("Product")'>
+                Product
+                @if (_sortColumn == "Product")
+                {
+                    <span>@(_sortAscending ? "▲" : "▼")</span>
+                }
+            </th>
+
+            <th @onclick='() => SortBy("Status")'>
+                Status
+                @if (_sortColumn == "Status")
+                {
+                    <span>@(_sortAscending ? "▲" : "▼")</span>
+                }
+            </th>
+        </tr>
+    </thead>
+     <tbody>
+
+       @foreach (var policy in FilteredPolicies)
+        {
+            <tr @onclick="@(() => OpenPolicy(policy))">
+                <td>@policy.PolicyNumber</td>
+                <td>@policy.CustomerName</td>
+                <td>@policy.ProductName</td>
+                <td>@policy.Status</td>
+            </tr>
+        }
+    
+
+     </tbody>
+</table>
+ @* <button class="cb-btn" @onclick="TestButton">Policy Landing</button>  *@
+
+@code {
+    private string? _searchText;
+    private string? SearchText
+    {
+        get => _searchText;
+        set
+        {
+            _searchText = value;
+            ApplyFilters();   // ✅ runs automatically
+        }
+    }
+
+    private string? _sortColumn;
+    private bool _sortAscending = true;
+
+    private string? _selectedProduct;
+
+    private string? SelectedProduct
+    {
+        get => _selectedProduct;
+        set
+        {
+            _selectedProduct = value;
+
+            Console.WriteLine($"Selected Product → {_selectedProduct}");
+
+            ApplyFilters();   // ✅ THIS is what triggers filtering
+        }
+    }
+
+    private string? _selectedStatus;
+
+    private string? SelectedStatus
+    {
+        get => _selectedStatus;
+        set
+        {
+            _selectedStatus = value;
+
+            Console.WriteLine($"Selected Status → {_selectedStatus}");
+
+            ApplyFilters();   // ✅ THIS is what triggers filtering
+        }
+    }
+
+    private List<PolicyVm> AllPolicies = new();
+    private List<PolicyVm> FilteredPolicies = new();
+    private List<PolicyVm> LoadPolicies()
+    {
+        return new List<PolicyVm>
+    {
+        new() { PolicyId = Guid.NewGuid(), PolicyNumber = "P-1001", CustomerName = "John Smith",ProductName = "Motor",Status ="Active" },
+        new() { PolicyId = Guid.NewGuid(), PolicyNumber = "P-1002", CustomerName = "Jane Doe",ProductName ="Property" ,Status = "Expired" },
+        new() { PolicyId = Guid.NewGuid(), PolicyNumber = "P-1003", CustomerName = "Voltan Richarson",ProductName = "Property",Status ="Active" },
+        new() { PolicyId = Guid.NewGuid(), PolicyNumber = "P-1004", CustomerName = "Jane Doe",ProductName= "Motor" ,Status = "Cancelled" },
+        new() { PolicyId = Guid.NewGuid(), PolicyNumber = "P-1005", CustomerName = "John Smith",ProductName= "Liability",Status ="Active" },
+        new() { PolicyId = Guid.NewGuid(), PolicyNumber = "P-1006", CustomerName = "Voltan Richardson",ProductName= "Motor" ,Status = "Active" }
+    };
+    }
+    public string? ProductName { get; set; }
+
+    // Example product list (later from backend)
+    private List<string> ProductOptions = new()
+{
+    "Motor",
+    "Property",
+    "Marine",
+    "Liability"
+};
+    
+    private void ApplyFilters()
+    {
+        IEnumerable<PolicyVm> result = AllPolicies;
+
+        // ✅ Search
+        if (!string.IsNullOrWhiteSpace(_searchText))
+        {
+            var term = _searchText.ToLower();
+
+            result = result.Where(p =>
+                (!string.IsNullOrEmpty(p.PolicyNumber) &&
+                    p.PolicyNumber.ToLower().Contains(term)) ||
+
+                (!string.IsNullOrEmpty(p.CustomerName) &&
+                    p.CustomerName.ToLower().Contains(term))
+            );
+        }
+
+        // ✅ Product filter
+        if (!string.IsNullOrWhiteSpace(_selectedProduct))
+        {
+            result = result.Where(p =>
+                !string.IsNullOrEmpty(p.ProductName) &&
+                p.ProductName.Equals(_selectedProduct, StringComparison.OrdinalIgnoreCase)
+            );
+        }
+
+        // ✅ Status filter
+        if (!string.IsNullOrWhiteSpace(_selectedStatus))
+        {
+            result = result.Where(p =>
+                !string.IsNullOrEmpty(p.Status) &&
+                p.Status.Equals(_selectedStatus, StringComparison.OrdinalIgnoreCase)
+            );
+        }
+
+        // ✅ ✅ SORTING (MUST BE HERE — LAST STEP BEFORE TO LIST)
+        if (!string.IsNullOrWhiteSpace(_sortColumn))
+        {
+            result = _sortColumn switch
+            {
+                "PolicyNumber" => _sortAscending
+                    ? result.OrderBy(p => p.PolicyNumber)
+                    : result.OrderByDescending(p => p.PolicyNumber),
+
+                "CustomerName" => _sortAscending
+                    ? result.OrderBy(p => p.CustomerName)
+                    : result.OrderByDescending(p => p.CustomerName),
+
+                "Product" => _sortAscending
+                    ? result.OrderBy(p => p.ProductName)
+                    : result.OrderByDescending(p => p.ProductName),
+
+                "Status" => _sortAscending
+                    ? result.OrderBy(p => p.Status)
+                    : result.OrderByDescending(p => p.Status),
+
+                _ => result
+            };
+        }
+
+        // ✅ FINAL ASSIGNMENT
+        FilteredPolicies = result.ToList();
+
+        Console.WriteLine($"Sorted column: {_sortColumn}, asc: {_sortAscending}");
+    }
+    private void ClearFilters()
+    {
+        _searchText = null;
+        _selectedProduct = null;
+        _selectedStatus = null;
+
+        ApplyFilters();
+    }
+    private void SortBy(string column)
+    {
+        if (_sortColumn == column)
+        {
+            _sortAscending = !_sortAscending;  // toggle
+        }
+        else
+        {
+            _sortColumn = column;
+            _sortAscending = true;
+        }
+
+        ApplyFilters(); // ✅ reuse pipeline
+    }
+
+    protected override void OnInitialized()
+    {
+        AllPolicies = LoadPolicies();        // however you currently load
+        FilteredPolicies = AllPolicies.ToList();   // ✅ THIS LINE IS CRITICAL
+        Workspace.OnChange += HandleChange;
+    }
+    private void HandleChange()
+    {
+        InvokeAsync(StateHasChanged);
+    }
+    public void Dispose()
+    {
+        Workspace.OnChange -= HandleChange;
+    }
+  
+    private void OpenPolicy(PolicyVm policy)
+    {
+        // Console.WriteLine($"Opening policy: {policy.PolicyNumber}");
+    
+        Workspace.OpenModule("policy", new Dictionary<string, object?>
+        {
+            ["PolicyId"] = policy.PolicyId,
+            ["PolicyNumber"] = policy.PolicyNumber,
+            ["CustomerName"] = policy.CustomerName
+        });
+    }
+    private void OnRowClick(Guid policyId)
+    {
+        Console.WriteLine($"CLICKED {policyId}");
+
+        var policy = FilteredPolicies.First(x => x.PolicyId == policyId);
+
+        OpenPolicy(policy);
+    }
+    private void TestButton()
+    {
+        Console.WriteLine("Policy Landing clicked");
+    }
+    class PolicyVm
+    {
+        public Guid PolicyId { get; set; }
+        public string PolicyNumber { get; set; } = "";
+        public string CustomerName { get; set; } = "";
+        public string ProductName { get; set; } = "";
+        public string Status { get; set; } = ""; // Example: "Active", "Expired", "Cancelled"
+        
+    }
+    
+    private Guid? SelectedPolicyId =>
+            Get<Guid?>("PolicyId");
+
+    private T Get<T>(string key)
+    {
+        var p = Workspace.CurrentParameters;
+
+        if (p.TryGetValue(key, out var value) && value is T typed)
+            return typed;
+
+        return default!;
+    }
+
+    private bool HasPolicySelected =>
+    Workspace.CurrentParameters.TryGetValue("PolicyId", out var val)
+    && val is Guid;
+
+}

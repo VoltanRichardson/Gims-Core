@@ -1,0 +1,391 @@
+﻿@using Gims.UI.Policy.Components
+@using Gims.UI.Workspace
+@using Gims.Contracts.Policy
+@using Microsoft.AspNetCore.Components.Web
+
+
+@inject WorkspaceController Workspace
+@inject HttpClient Http
+
+<div class="policy-shell">
+
+    <!-- ✅ HEADER -->
+    <div class="policy-header">
+        <div class="policy-header-left">
+            <div><strong>Policy:</strong> @PolicyNumber</div>
+            <div><strong>Customer:</strong> @CustomerName</div>
+        </div>
+
+        <div class="policy-header-right">
+            @if (FocusRiskId is not null)
+            {
+                <span class="focus-pill">Focused Risk</span>
+            }
+        </div>
+    </div>
+
+    <!-- ✅ COMMAND BAR -->
+    <div class="module-commandbar">
+
+        <div class="cb-left">
+            <button class="cb-btn" @onclick="NewEndorsement">
+                + Endorsement
+            </button>
+
+            <button class="cb-btn" @onclick="Refresh">
+                Refresh
+            </button>
+        </div>
+
+        <div class="cb-center">
+
+            @if (ActiveEndorsementState == "Draft")
+            {
+                <button class="cb-btn primary" @onclick="Approve">
+                    Approve
+                </button>
+            }
+            else if (ActiveEndorsementState == "Approved")
+            {
+                <button class="cb-btn primary" @onclick="MakeEffective">
+                    Make Effective
+                </button>
+            }
+            else
+            {
+                <span class="cb-hint">Viewing Policy</span>
+            }
+
+        </div>
+
+        <div class="cb-right">
+            <button class="cb-btn" @onclick="BackToLanding">
+                ← Back
+            </button>
+        </div>
+
+    </div>
+
+    <!-- ✅ TABS -->
+ 
+    <div class="policy-tabs">
+
+        <button class="tab @(ActiveTab == "summary" ? "active" : "")"
+                @onclick='() => SetTab("summary")'>
+            Summary
+        </button>
+
+        <button class="tab @(ActiveTab == "endorsements" ? "active" : "")"
+                @onclick='() => SetTab("endorsements")'>
+            Endorsements
+        </button>
+
+        <button class="tab @(ActiveTab == "risks" ? "active" : "")"
+                @onclick='() => SetTab("risks")'>
+            Risks
+        </button>
+
+        <button class="tab @(ActiveTab == "billing" ? "active" : "")"
+                @onclick='() => SetTab("billing")'>
+            Billing
+        </button>
+
+        <button class="tab @(ActiveTab == "documents" ? "active" : "")"
+                @onclick='() => SetTab("documents")'>
+            Documents
+        </button>
+
+    </div>
+    <!-- ✅ CONTENT -->
+    <div class="policy-content">
+
+        @if (IsLoading)
+        {
+            <div class="policy-loading">
+                Loading policy context...
+            </div>
+        }
+        else
+        {
+            Console.WriteLine($"[PolicyShell] Rendering content, ActiveTab={ActiveTab}");
+            @switch (ActiveTab)
+            {
+                case "summary":
+                    <PolicySummary Summary="@Summary"
+                                   OnNavigateTab="HandleSummaryNavigation" />
+                    break;
+
+                case "endorsements":
+                    <EndorsementList Summary="@Summary" />
+                    break;
+
+                case "risks":
+                    <PolicyRiskView Summary="@Summary" />
+                    break;
+
+                case "billing":
+                    <PolicyBillingView Summary="@Summary" />
+                    break;
+
+                case "documents":
+                    <PolicyDocumentsView Summary="@Summary" />
+                    break;
+
+                default:
+                    <PolicySummary Summary="@Summary" />
+                    break;
+            }
+            
+        } 
+
+    </div>
+
+</div>
+
+@code {
+    // =========================================================
+    // STEP 1 — TRACK CONTEXT
+    // =========================================================
+    private Guid? _currentPolicyId;
+    private Guid? _currentCustomerId;
+    private Guid? _focusRiskId;
+
+    private bool IsLoading;
+
+    // =========================================================
+    // WORKSPACE-DRIVEN CONTEXT
+    // =========================================================
+   
+    [Parameter] public PolicySummaryDto? Summary { get; set; }
+
+    private string PolicyNumber =>
+        Get<string?>("PolicyNumber") ?? "(Unknown Policy)";
+
+    private Guid? CustomerId => Get<Guid?>("CustomerId");
+    private string CustomerName =>
+        Get<string?>("CustomerName") ?? "(Unknown Customer)";
+
+    private Guid? FocusRiskId => Get<Guid?>("FocusRiskId");
+
+
+    // =========================================================
+    // TAB STATE — PRESERVED ACROSS CONTEXT CHANGES
+    // =========================================================
+    private string _activeTab = "summary";
+
+    private string ActiveTab => _activeTab;
+
+    // =========================================================
+    // TEMP STATE (replace later with real API/capability data)
+    // =========================================================
+    private string? ActiveEndorsementState = "Draft";
+
+    protected override void OnInitialized()
+    {
+        Console.WriteLine("PolicyId = " +
+    (Workspace.CurrentParameters.TryGetValue("PolicyId", out var v) ? v : "NULL"));
+
+        Workspace.OnChange += HandleWorkspaceChanged;
+    }
+
+    // =========================================================
+    // STEP 2 — REACT TO CONTEXT CHANGES
+    // =========================================================
+    protected override void OnParametersSet()
+    {
+        var newPolicyId = Get<Guid?>("PolicyId");
+        var newCustomerId = Get<Guid?>("CustomerId");
+        var newFocusRiskId = Get<Guid?>("FocusRiskId");
+        var requestedTab = Get<string?>("Tab");
+
+        bool policyChanged = newPolicyId != _currentPolicyId;
+        bool customerChanged = newCustomerId != _currentCustomerId;
+        bool riskChanged = newFocusRiskId != _focusRiskId;
+
+        _currentPolicyId = newPolicyId;
+        _currentCustomerId = newCustomerId;
+        _focusRiskId = newFocusRiskId;
+
+        // STEP 3A — explicit tab wins
+        if (!string.IsNullOrWhiteSpace(requestedTab) && requestedTab != _activeTab)
+        {
+            _activeTab = requestedTab;
+        }
+        // STEP 3B — FocusRiskId implies Risks tab
+        else if (riskChanged && _focusRiskId is not null)
+        {
+            _activeTab = "risks";
+        }
+        // ELSE: keep current tab
+
+        if (policyChanged || customerChanged)
+        {
+            LoadPolicyContext();
+        }
+
+        if (riskChanged)
+        {
+            HighlightRisk();
+        }
+    }
+
+    private void HandleWorkspaceChanged()
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    // =========================================================
+    // STEP 3 — LOAD CONTEXT WITHOUT RESETTING TAB
+    // =========================================================
+    private void LoadPolicyContext()
+    {
+        IsLoading = true;
+
+        try
+        {
+            Console.WriteLine($"[PolicyShell] Loading PolicyId={_currentPolicyId}");
+
+            Summary = new PolicySummaryDto
+            {
+                PolicyId = _currentPolicyId ?? Guid.Empty,
+                PolicyNumber = PolicyNumber,
+                CustomerName = CustomerName,
+
+                Status = "Active",
+                EffectiveDate = new DateTime(2025, 1, 1),
+                ExpiryDate = new DateTime(2025, 12, 31),
+
+                GrossPremium = 1200,
+                CededPremium = 700,
+
+                RiskCount = 2,
+                TotalRiskValue = 250000,
+                MainRiskType = "Motor",
+
+                CurrentBalance = 150,
+                LastPaymentDate = new DateTime(2025, 2, 15),
+                NextDueDate = new DateTime(2025, 3, 15),
+
+                EndorsementCount = 3,
+                LatestEndorsement = "Endorsement #3",
+                LatestEndorsementStatus = "Approved",
+
+            //     Risks = new List<RiskDto>
+            // {
+            //     new RiskDto
+            //     {
+            //         RiskId = Guid.NewGuid(),
+            //         Description = "Toyota Corolla",
+            //         Value = 120000,
+            //         Type = "Motor"
+            //     },
+            //     new RiskDto
+            //     {
+            //         RiskId = Guid.NewGuid(),
+            //         Description = "Honda Civic",
+            //         Value = 130000,
+            //         Type = "Motor"
+            //     }
+            // }
+            };
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+
+    // =========================================================
+    // STEP 4 — FOCUS / HIGHLIGHT BEHAVIOR
+    // =========================================================
+    private void HighlightRisk()
+    {
+        if (_focusRiskId is null)
+            return;
+
+        Console.WriteLine($"[PolicyShell] Focus risk = {_focusRiskId}");
+
+        // Later:
+        // - tell PolicyRisksView to highlight the row/card
+        // - scroll into view if needed
+    }
+
+    // =========================================================
+    // TAB CONTROL
+    // =========================================================
+   
+    private void SetTab(string tab)
+    {
+        Console.WriteLine($"SET TAB → {tab}");
+
+        _activeTab = tab;
+
+        // ✅ Start from EXISTING parameters
+        var parameters = new Dictionary<string, object?>(Workspace.CurrentParameters);
+
+        // ✅ Only update what changed
+        parameters["Tab"] = tab;
+
+        Workspace.SetCurrentParameters(parameters);
+
+        Workspace.Notify();
+    }
+   
+    // =========================================================
+    // ACTIONS (stubbed for now)
+    // =========================================================
+    private void NewEndorsement()
+    {
+        Console.WriteLine("[PolicyShell] New Endorsement");
+        // TODO: wire to API/Application
+    }
+
+    private void Approve()
+    {
+        Console.WriteLine("[PolicyShell] Approve Endorsement");
+        // TODO: wire to API/Application
+    }
+
+    private void MakeEffective()
+    {
+        Console.WriteLine("[PolicyShell] Make Endorsement Effective");
+        // TODO: wire to API/Application
+    }
+
+    private void Refresh()
+    {
+        LoadPolicyContext();
+        StateHasChanged();
+    }
+
+    private void BackToLanding()
+    {
+        Workspace.SetCurrentParameters(new Dictionary<string, object?>());
+        Workspace.Notify();
+    }
+
+    // =========================================================
+    // SAFE PARAMETER ACCESS
+    // =========================================================
+    private T Get<T>(string key)
+    {
+        var p = Workspace.CurrentParameters;
+
+        if (p.TryGetValue(key, out var value) && value is T typed)
+            return typed;
+
+        return default!;
+    }
+
+    public void Dispose()
+    {
+        Workspace.OnChange -= HandleWorkspaceChanged;
+    }
+    private void HandleSummaryNavigation(string tab)
+    {
+        Console.WriteLine($"NAVIGATE FROM SUMMARY → {tab}");
+
+        SetTab(tab);
+    }
+}

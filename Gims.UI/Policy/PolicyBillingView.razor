@@ -1,0 +1,7 @@
+@using Gims.Contracts.Policy
+
+<h3>Billing for @Summary?.PolicyId</h3>
+
+@code {
+    [Parameter] public PolicySummaryDto? Summary { get; set; }
+}

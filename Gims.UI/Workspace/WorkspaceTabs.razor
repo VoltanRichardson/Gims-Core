@@ -2,11 +2,12 @@
 @using Microsoft.AspNetCore.Components
 @using Microsoft.AspNetCore.Components.Web
 @using Gims.UI.Registry
-@using Gims.UI.ShellUI.Workspace
+@using Gims.UI.Workspace
 
 @inject WorkspaceController Workspace
+@implements IDisposable
 
-@namespace Gims.UI.ShellUI.Workspace
+@namespace Gims.UI.Workspace
 
 <div class="workspace-tabs-container">
     <div class="workspace-tabs">
@@ -54,15 +55,21 @@
     {
         Workspace.OnChange += HandleWorkspaceChange;
     }
-    // OPEN MODULE PICKER
-    private void ShowModulePicker()
+    
+    public void Dispose()
     {
-        Workspace.ShowPicker();
+        Workspace.OnChange -= HandleWorkspaceChange;
     }
 
     private void HandleWorkspaceChange()
     {
         InvokeAsync(StateHasChanged);
+    }
+
+    // OPEN MODULE PICKER
+    private void ShowModulePicker()
+    {
+        Workspace.ShowPicker();
     }
 
     private void OnTabClicked(UiModule module)

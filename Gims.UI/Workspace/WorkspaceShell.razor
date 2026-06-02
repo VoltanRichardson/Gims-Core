@@ -1,69 +1,228 @@
 ﻿@using Gims.UI.Dashboard
 @using Gims.UI.Workspace
+@using Gims.UI.Registry;
 @using Microsoft.AspNetCore.Components.Web
 @using Microsoft.AspNetCore.Components
 @using Microsoft.AspNetCore.Components.Rendering
-@using Gims.UI.ShellUI.Workspace
-@rendermode RenderMode.InteractiveServer
+@using Microsoft.JSInterop
 
-
+@inject IJSRuntime JS
 @inject WorkspaceController Workspace
+@inject UiSessionState UiState
+@implements IDisposable
 
-@namespace Gims.UI.ShellUI.Workspace
+@namespace Gims.UI.Workspace
 
-@if (Workspace.CurrentModule is not null)
-{
-    var module = Workspace.CurrentModule;
-    var componentType = module.Component;
-
-    if (componentType is not null)
+<div class="workspace-content">
+    @if (Workspace.CurrentModule is null)
     {
-        try
-        {
-            <InteractiveHost Type="@componentType"
-                Parameters="@Workspace.CurrentParameters" /> 
-                             
-            @* <DynamicComponent Type="@componentType" />  *@
-            @* <InteractiveHost Type="@componentType" /> *@
-
-           @* <DynamicComponent Type="@CurrentComponent"
-                                 Parameters="@Workspace.CurrentParameters"
-                              @render-mode="InteractiveServer" /> *@
-        }
-        catch (Exception ex)
-        {
-            <pre style="color:red">Error rendering module: @ex.Message</pre>
-        }
+        <div class="empty-state">
+            Select a module to begin.
+        </div>
     }
     else
     {
-        <p>Module has no component.</p>
+        var module = Workspace.CurrentModule;
+        var componentType = module.Component;
+
+        if (componentType is null)
+        {
+            <div class="empty-state">
+                Module component not configured.
+            </div>
+        }
+        else if (!typeof(IComponent).IsAssignableFrom(componentType))
+        {
+            <div class="empty-state">
+                Invalid module component: @componentType.FullName
+            </div>
+        }
+        else
+        {
+            <DynamicComponent Type="@componentType"
+                              @key="module.Code" />
+        }
     }
-}
-else
-{
-    <p>Select a module from the navigation or picker.</p>
-}
+</div>
 
 @code {
     [Parameter] public RenderFragment ChildContent { get; set; } = default!; 
     [Parameter] public Type Type { get; set; } = default!;
     [Parameter] public IDictionary<string, object>? Parameters { get; set; }
+    
+    private bool _restored = false;
+    private bool _initialized = false;
+    private string? _lastSavedJson;
 
-     protected override void OnInitialized()
+    private CancellationTokenSource? _saveCts;
+    private void HandleWorkspaceChange()
+    {
+        InvokeAsync(StateHasChanged);
+
+        QueueSave();   // ✅ not immediate
+    }
+    private void QueueSave()
+    {
+        _saveCts?.Cancel();
+        _saveCts = new CancellationTokenSource();
+        var token = _saveCts.Token;
+
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                await Task.Delay(200, token); // ✅ wait for UI to settle
+
+                await InvokeAsync(SaveWorkspace);
+            }
+            catch (TaskCanceledException) { }
+        });
+    }
+
+    private Dictionary<string, object?> GetSafeParameters()
+    {
+        return Workspace.CurrentParameters != null
+            ? new Dictionary<string, object?>(Workspace.CurrentParameters)
+            : new Dictionary<string, object?>();
+    }
+
+    protected override void OnInitialized()
     {
         Workspace.OnChange += HandleWorkspaceChange;
     }
 
-    private void HandleWorkspaceChange()
+    public void Dispose()
     {
-        InvokeAsync(StateHasChanged);
+        Workspace.OnChange -= HandleWorkspaceChange;
     }
 
-    protected override void OnAfterRender(bool firstRender)
+    // if (firstRender)
+    //          {
+    //              await JS.InvokeVoidAsync("localStorage.removeItem", "workspace");
+    //          }
+ 
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        Console.WriteLine($">>> WorkspaceHost.OnAfterRender firstRender={firstRender}");
+        if (!firstRender || _restored) return;
+
+        await JS.InvokeVoidAsync("localStorage.removeItem", "workspace");
+        _restored = true;
+
+        try
+        {
+            var json = await JS.InvokeAsync<string>("localStorage.getItem", "workspace");
+
+            if (string.IsNullOrWhiteSpace(json))
+            {
+                // ✅ No saved state → initialize default (Dashboard)
+                Workspace.Initialize();
+                return;
+            }
+
+            var state = System.Text.Json.JsonSerializer.Deserialize<WorkspaceStateDto>(json);
+
+            if (state != null &&
+                (state.Open?.Count > 0 || !string.IsNullOrWhiteSpace(state.Current)))
+            {
+                // ✅ VALID state → restore atomically
+                Workspace.RestoreFromState(state);
+            }
+            else
+            {
+                // ✅ EMPTY or invalid → initialize
+                Workspace.Initialize();
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($">>> RESTORE ERROR: {ex.Message}");
+            Workspace.Initialize();   // ✅ safe fallback
+        }
+    }
+    // protected override async Task OnAfterRenderAsync(bool firstRender)
+    // {
+    //     if (firstRender)
+    //     {
+    //         await JS.InvokeVoidAsync("localStorage.removeItem", "workspace");
+    //     }
+    //     ✅ RESTORE once
+    //     if (firstRender && !_restored)
+    //     {
+    //         try
+    //         {
+    //             var json = await JS.InvokeAsync<string>("localStorage.getItem", "workspace");
+
+    //             if (!string.IsNullOrWhiteSpace(json))
+    //             {
+    //                 var state = System.Text.Json.JsonSerializer.Deserialize<WorkspaceStateDto>(json);
+
+    //                 if (state != null)
+    //                 {
+    //                     Workspace.SetAllModuleParameters(state.Parameters);
+
+    //                     foreach (var code in state.Open ?? new())
+    //                         Workspace.OpenModule(code);
+
+    //                     if (!string.IsNullOrEmpty(state.Current))
+    //                         Workspace.OpenModule(state.Current);
+    //                 }
+    //             }
+
+    //             _restored = true;
+    //         }
+    //         catch (Exception ex)
+    //         {
+    //             Console.WriteLine($">>> RESTORE ERROR: {ex.Message}");
+    //         }
+
+    //         return; ✅ IMPORTANT: stop here on first render
+    //     }
+
+    //     ✅ SAVE only if changed
+    //     var saveState = new WorkspaceStateDto
+    //     {
+    //         Open = Workspace.OpenBusinessModules.Select(m => m.Code).ToList(),
+    //         Current = Workspace.CurrentModule?.Code,
+    //         Parameters = Workspace.GetAllModuleParameters()
+    //     };
+
+    //     var jsonSave = System.Text.Json.JsonSerializer.Serialize(saveState);
+    //     await JS.InvokeVoidAsync("localStorage.setItem", "workspace", jsonSave);
+    //     Console.WriteLine($">>> FORCE SAVE: {jsonSave}");
+    // }
+
+    private async Task SaveWorkspace()
+    {
+        try
+        {
+            var state = new WorkspaceStateDto
+            {
+                Open = Workspace.OpenBusinessModules.Select(m => m.Code).ToList(),
+                Current = Workspace.CurrentModule?.Code,
+                Parameters = Workspace.GetAllModuleParameters()
+            };
+
+            var json = System.Text.Json.JsonSerializer.Serialize(state);
+
+            await JS.InvokeVoidAsync("localStorage.setItem", "workspace", json);
+
+            Console.WriteLine($">>> SAVE: {json}");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($">>> SAVE ERROR: {ex.Message}");
+        }
+    }
+
+    public sealed class WorkspaceStateDto
+    {
+        public int Version { get; set; } = 1;
+
+        // Tabs
+        public List<string> Open { get; set; } = new();   // business module codes
+        public string? Current { get; set; }              // active module code
+
+        // Per-module parameter bags: moduleCode -> (paramName -> value)
+        public Dictionary<string, Dictionary<string, object?>> Parameters { get; set; } = new();
     }
 }
-
-

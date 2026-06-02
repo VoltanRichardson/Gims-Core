@@ -7,8 +7,7 @@
 
         public Guid ReinsurerId { get; private set; }
         public Reinsurer Reinsurer { get; private set; }
-
-        public decimal? Share { get; private set; }
+        public decimal? Share { get; private set; } // percentage of treaty layer
         public bool IsLead { get; private set; }
 
         private TreatyReinsurer() { } // EF Core

@@ -1,7 +1,7 @@
-﻿using Gims.Core.Policy.Entities;
+﻿using Gims.Core.Policy.Entities.PolicyEndorsement;
 using Gims.Core.Policy.Enums;
 
-namespace Gims.Core.Policy.Entities;
+namespace Gims.Core.Policy.Entities.Policy;
 
 public sealed class Policy
 {
@@ -23,26 +23,7 @@ public sealed class Policy
     }
 
     // -----------------------------------
-    // Create initial version (policy inception)
-    // -----------------------------------
-    public PolicyVersion CreateInitialVersion(DateOnly from, DateOnly to)
-    {
-        if (_versions.Any())
-            throw new InvalidOperationException("Initial version already created.");
-
-        var version = new PolicyVersion(
-            versionNumber: 1,
-            from: from,
-            to: to,
-            createdByEndorsementId: Guid.Empty // no endorsement for initial
-        );
-
-        _versions.Add(version);
-        return version;
-    }
-
-    // -----------------------------------
-    // Add endorsement (Draft)
+    // Create Draft Endorsement
     // -----------------------------------
     public Endorsement CreateEndorsement(
         EndorsementCategory category,
@@ -55,9 +36,11 @@ public sealed class Policy
     }
 
     // -----------------------------------
-    // Make endorsement effective → creates new PolicyVersion
+    // Apply Endorsement → Creates new version with snapshot
     // -----------------------------------
-    public PolicyVersion ApplyEndorsement(Guid endorsementId)
+    public PolicyVersion ApplyEndorsement(
+        Guid endorsementId,
+        PolicySnapshot snapshot)
     {
         var endorsement = _endorsements.FirstOrDefault(e => e.Id == endorsementId)
             ?? throw new InvalidOperationException("Endorsement not found.");
@@ -65,18 +48,20 @@ public sealed class Policy
         if (endorsement.State != EndorsementState.Approved)
             throw new InvalidOperationException("Only approved endorsements can be applied.");
 
-        // enforce effectivity lifecycle
+        if (snapshot == null)
+            throw new ArgumentNullException(nameof(snapshot));
+
+        // ✅ Enforce lifecycle
         endorsement.MakeEffective();
 
-        var nextVersionNumber = _versions.Count + 1;
-
-        var latestVersion = _versions.OrderByDescending(v => v.VersionNumber).First();
+        var nextVersionNumber = _versions.Count == 0 ? 1 : _versions.Max(v => v.VersionNumber) + 1;
 
         var newVersion = new PolicyVersion(
             versionNumber: nextVersionNumber,
             from: endorsement.RequestedEffectiveDate,
-            to: latestVersion.EffectiveTo,
-            createdByEndorsementId: endorsement.Id
+            to: ResolveEndDate(),
+            createdByEndorsementId: endorsement.Id,
+            snapshot: snapshot
         );
 
         _versions.Add(newVersion);
@@ -85,7 +70,7 @@ public sealed class Policy
     }
 
     // -----------------------------------
-    // Find version by loss date (used by claims)
+    // Resolve version by date (Claims, Billing)
     // -----------------------------------
     public PolicyVersion GetVersionAt(DateOnly date)
     {
@@ -97,4 +82,26 @@ public sealed class Policy
 
         return version;
     }
+
+    // -----------------------------------
+    // Current active version
+    // -----------------------------------
+    public PolicyVersion GetCurrentVersion()
+    {
+        if (!_versions.Any())
+            throw new InvalidOperationException("Policy has no versions.");
+
+        return _versions
+            .OrderByDescending(v => v.VersionNumber)
+            .First();
+    }
+
+    private DateOnly ResolveEndDate()
+    {
+        if (!_versions.Any())
+            return DateOnly.FromDateTime(DateTime.Today).AddYears(1);
+
+        return _versions.Max(v => v.EffectiveTo);
+    }
+
 }

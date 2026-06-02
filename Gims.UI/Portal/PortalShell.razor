@@ -1,9 +1,148 @@
-﻿@inherits ComponentBase
+﻿@namespace Gims.UI.Portal
 
-<main>
-    @ChildContent
-</main>
+@using Gims.UI.Workspace
+@using Microsoft.AspNetCore.Components.Web
+
+@inject WorkspaceController Workspace
+@implements IDisposable
+
+<div class="portal-shell @CurrentTheme">
+
+    <!-- HEADER -->
+    <header class="portal-header">
+
+        <div class="portal-left">
+            <span class="portal-logo">GIMS Portal</span>
+            <div class="user-badge">
+                @GetInitials()
+            </div>
+        </div>
+
+        <div class="portal-right">
+
+            <!-- Theme toggle -->
+            <button class="theme-toggle" @onclick="ToggleTheme">🌓</button>
+
+            <select class="theme-selector" @onchange="SetTheme">
+                @foreach (var theme in Themes)
+                {
+                    <option value="@theme">@theme</option>
+                }
+            </select>
+
+            <select class="module-selector" @bind="SelectedModule">
+                <option value="">+ Open Module...</option>
+
+                @foreach (var mod in Workspace.AvailableModules)
+                {
+                    <option value="@mod.Code">@mod.Name</option>
+                }
+            </select>
+            <button class="logout-btn" @onclick="Logout">Logout</button>
+        </div>
+    </header>
+
+    <!-- TABS BAR -->
+    <div class="workspace-tabs">
+        <WorkspaceTabs />
+    </div>
+
+    <!-- WORKSPACE -->
+    <main class="portal-body">
+        @ChildContent
+    </main>
+
+    <!-- FOOTER -->
+    <div class="portal-footer">
+        © @DateTime.Now.Year GIMS Platform
+    </div>
+
+</div>
+
 @code {
-    [Parameter] public RenderFragment? ChildContent { get; set; }
-   
+
+    [Parameter] public RenderFragment ChildContent { get; set; } = default!;
+
+    private string CurrentTheme = "theme-light";
+
+    private List<string> Themes = new()
+    {
+        "theme-light",
+        "theme-dark",
+        "theme-highcontrast",
+        "theme-blue"
+    };
+
+    private string GetInitials()
+    {
+        var name = "User"; // you can later use AppState.CurrentUser
+        return string.Concat(name.Split(' ').Select(x => x[0])).ToUpper();
+    }
+
+    void ToggleTheme()
+    {
+        CurrentTheme = CurrentTheme switch
+        {
+            "theme-light" => "theme-dark",
+            "theme-dark" => "theme-highcontrast",
+            "theme-highcontrast" => "theme-blue",
+            "theme-blue" => "theme-light",
+            _ => "theme-light"
+        };
+    }
+
+    void SetTheme(ChangeEventArgs e)
+    {
+        CurrentTheme = e.Value?.ToString() ?? "theme-light";
+    }
+
+    // private void OpenModuleFromDropdown(ChangeEventArgs e)
+    // {
+    //     var code = e.Value?.ToString();
+
+    //     if (!string.IsNullOrWhiteSpace(code))
+    //     {
+    //         Workspace.OpenModule(code);
+    //          SelectedModule = null;
+    //     }
+    // }
+
+    void Logout()
+    {
+        // TODO: integrate AppState here
+    }
+
+    private string? _selectedModule;
+
+    private string? SelectedModule
+    {
+        get => _selectedModule;
+        set
+        {
+            _selectedModule = value;
+
+            if (!string.IsNullOrWhiteSpace(value))
+            {
+                Workspace.OpenModule(value);
+
+                // ✅ Reset so dropdown resets to "+ Open Module..."
+                _selectedModule = null;
+            }
+        }
+    }
+
+    protected override void OnInitialized()
+    {
+        Workspace.OnChange += HandleChange;
+    }
+
+    private void HandleChange()
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        Workspace.OnChange -= HandleChange;
+    }
 }

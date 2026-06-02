@@ -17,8 +17,8 @@ public class WorkspaceTab
     public bool HasRendered => RenderFragment != null;
 
     // Compatibility with old code
-    public Dictionary<string, object>? ModuleParameters =>
-        Module.ComponentParameters;
+    //public Dictionary<string, object>? ModuleParameters =>
+    //    Module.ComponentParameters;
 
     public WorkspaceTab(UiModule module)
     {

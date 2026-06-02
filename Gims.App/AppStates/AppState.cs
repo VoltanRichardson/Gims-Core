@@ -10,6 +10,11 @@ public class AppState
     public UserDto? CurrentUser { get; set; }
     public UserContextService UserContext { get; set; }
 
+    // --- Portal / session ---
+    public bool IsAuthenticated { get; set; } = false;
+
+    public PortalType Portal { get; set; } = PortalType.Public;
+
     // --- Module metadata ---
     public List<ModuleMetaData> Modules { get; set; } = new();
 

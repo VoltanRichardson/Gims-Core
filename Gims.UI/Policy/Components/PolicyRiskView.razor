@@ -1,0 +1,27 @@
+﻿@using Gims.Contracts.Policy
+@using Microsoft.AspNetCore.Components
+
+@namespace Gims.UI.Policy.Components
+
+<div>
+    <h3>Policy Risks</h3>
+
+    <p style="color:green;">
+       PolicyId: @Summary?.PolicyId
+    </p>
+
+    @if (Summary != null)
+    {
+        <h3>Risk Details</h3>
+
+        <p>Total Risks: @Summary.RiskCount</p>
+        <p>Total Value: @Summary.TotalRiskValue</p>
+        <p>Main Risk: @Summary.MainRiskType</p>
+    }
+</div>
+
+@code {
+    // [Parameter] public Guid PolicyId { get; set; }
+    [Parameter] public PolicySummaryDto? Summary { get; set; }
+    [Parameter] public Guid? FocusRiskId { get; set; }
+}

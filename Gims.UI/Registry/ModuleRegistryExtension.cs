@@ -85,7 +85,7 @@ public static class ModuleRegistryExtensions
                 Code = "policy",
                 Name = "Policy",
                 Icon = "📝",
-                Component = typeof(Gims.UI.Policy.Policy),
+                Component = typeof(Gims.UI.Policy.PolicyModule),
                 IsPermanent = false,
                 Order = 30,
                 Category = "Business",

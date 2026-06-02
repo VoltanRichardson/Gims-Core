@@ -34,6 +34,9 @@
     <Folder Include="Customer\" />
     <Folder Include="Billing\" />
     <Folder Include="Policy\Aggregates\" />
+    <Folder Include="Policy\Entities\CorrelationGroup\" />
+    <Folder Include="Policy\Entities\Allocation\" />
+    <Folder Include="Policy\Entities\RiskGroup\" />
     <Folder Include="Policy\Events\" />
     <Folder Include="Report\" />
     <Folder Include="SysMan\Pages\" />

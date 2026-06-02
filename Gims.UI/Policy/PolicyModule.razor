@@ -1,0 +1,49 @@
+﻿@using Gims.UI.Workspace
+@using Microsoft.AspNetCore.Components.Web
+
+@inject WorkspaceController Workspace
+
+<div class="policy-module">
+
+    @if (!HasPolicySelected)
+    {
+        <!-- ✅ LANDING PAGE -->
+        <PolicyLanding />
+    }
+    else
+    {
+        <!-- ✅ SHELL VIEW -->
+        <PolicyModuleShell />
+    }
+
+    @* <button class="cb-btn" @onclick="TestButton">Policy Module</button> *@
+
+
+</div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        Workspace.OnChange += HandleChange;
+    }
+
+    private void HandleChange()
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        Workspace.OnChange -= HandleChange;
+    }
+
+    // ✅ Determines which view to show
+    private bool HasPolicySelected =>
+    Workspace.CurrentParameters.TryGetValue("PolicyId", out var value)
+     && value is Guid;
+
+    private void TestButton()
+    {
+        Console.WriteLine("Policy Module clicked");
+    }
+}

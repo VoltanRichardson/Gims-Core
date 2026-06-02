@@ -1,7 +1,7 @@
-﻿@namespace Gims.UI.ShellUI.Workspace
+﻿@namespace Gims.UI.Workspace
 
 @using Microsoft.AspNetCore.Components
-@using Gims.UI.ShellUI.Workspace
+@using Gims.UI.Workspace
 
 
 <div class="workspace-content">
@@ -13,7 +13,6 @@
     }
     else
     {
-        <DynamicComponent Type="Workspace.CurrentModule.Component"
-                          Parameters="Workspace.CurrentModule.ComponentParameters" />
+        <DynamicComponent Type="Workspace.CurrentModule.Component" />
     }
 </div>

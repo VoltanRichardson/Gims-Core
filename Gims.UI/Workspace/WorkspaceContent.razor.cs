@@ -1,7 +1,7 @@
 ﻿using Gims.UI.Workspace;
 using Microsoft.AspNetCore.Components;
 
-namespace Gims.UI.ShellUI.Workspace;
+namespace Gims.UI.Workspace;
 
 public partial class WorkspaceContent : ComponentBase
 {
@@ -16,4 +16,9 @@ public partial class WorkspaceContent : ComponentBase
     {
         InvokeAsync(StateHasChanged);
     }
+    public void Dispose()
+    {
+        Workspace.OnChange -= HandleWorkspaceChange;
+    }
+
 }

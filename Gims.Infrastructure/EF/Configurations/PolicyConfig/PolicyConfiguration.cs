@@ -2,9 +2,9 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-public class PolicyConfiguration : IEntityTypeConfiguration<Policy>
+public class PolicyConfiguration : IEntityTypeConfiguration<Policyold>
 {
-    public void Configure(EntityTypeBuilder<Policy> builder)
+    public void Configure(EntityTypeBuilder<Policyold> builder)
     {
         builder.ToTable("Policies");
 

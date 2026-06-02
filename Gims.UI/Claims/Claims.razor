@@ -1,103 +1,297 @@
-﻿@page "/claims"
+﻿@using Gims.Contracts.Claims.Dtos
+@using Gims.UI.Claims.Components
+@using Gims.UI.Workspace
+@using Microsoft.AspNetCore.Components.Web
 
-<div class="claims-shell " style="display:flex; height:100%; ">
+@inject HttpClient Http
+@inject WorkspaceController Workspace
 
-    <!-- Sidebar -->
-    <div class="claims-sidebar" style="width:220px; background:#f4f4f4; padding:10px;">
-        <h4>Claims</h4>
+<div class="module-shell">
 
-        <ul style="list-style:none; padding:0; margin:0; ">
-            <li class="@(CurrentStatus is null ? "active" : "")" style="padding:8px; cursor:pointer; border-radius:6px;"
-                @onclick="() => SetFilter(null)">
-                All
-            </li>
+    <!-- ✅ SIDEBAR -->
+    <aside class="module-sidebar">
 
-            <li class="@(CurrentStatus == "Registered" ? "active" : "")" style="padding:8px; cursor:pointer; border-radius:6px;"
-                @onclick="() => SetFilter("Registered")">
-                Registered
-            </li>
+        <div class="module-sidebar-title">Claims</div>
 
-            <li class="@(CurrentStatus == "Assessed" ? "active" : "")" style="padding:8px; cursor:pointer; border-radius:6px;"
-                @onclick="() => SetFilter("Assessed")">
-                Assessed
-            </li>
+        <div class="module-group">Active Work</div>
 
-            <li class="@(CurrentStatus == "Accepted" ? "active" : "")" style="padding:8px; cursor:pointer; border-radius:6px;"
-                @onclick="() => SetFilter("Accepted")">
-                Accepted
-            </li>
-
-            <li class="@(CurrentStatus == "Denied" ? "active" : "")" style="padding:8px; cursor:pointer; border-radius:6px;"
-                @onclick="() => SetFilter("Denied")">
-                Denied
-            </li>
-
-            <li class="@(CurrentStatus == "Closed" ? "active" : "")" style="padding:8px; cursor:pointer; border-radius:6px;"
-                @onclick="() => SetFilter("Closed")">
-                Closed
-            </li>
-        </ul>
-    </div>
-
-    <!-- Main Area -->
-    <div class="claims-main"flex:1; padding:10px;>
-
-        <!-- Command Bar -->
-        <div class="claims-commandbar" style="display:flex; gap:10px; margin-bottom:10px;">
-            <button @onclick="Refresh">🔄 Refresh</button>
-
-            @if (SelectedClaimId is not null)
-            {
-                <button @onclick="HandleBack">← Back to List</button>
-            }
+        <div class="module-item @(CurrentStatus == "Registered" ? "active" : "")"
+             @onclick='() => SetFilter("Registered")'>
+            Registered (@GetCount("Registered"))
         </div>
 
-        <!-- Dynamic Content -->
-        <div class="claims-content">
-            @if (SelectedClaimId is null)
-            {
-                <ClaimsList StatusFilter="CurrentStatus"
-                            OnSelectClaim="HandleSelectClaim"
-                            @key="CurrentStatus" />
-            }
-            else
-            {
-                <ClaimDetails ClaimId="SelectedClaimId.Value"
-                              OnBack="HandleBack" />
-            }
+        <div class="module-item @(CurrentStatus == "Assessed" ? "active" : "")"
+             @onclick='() => SetFilter("Assessed")'>
+            Assessed (@GetCount("Assessed"))
         </div>
 
-    </div>
+        <div class="module-group">Decision</div>
+
+        <div class="module-item @(CurrentStatus == "Accepted" ? "active" : "")"
+             @onclick='() => SetFilter("Accepted")'>
+            Accepted (@GetCount("Accepted"))
+        </div>
+
+        <div class="module-item @(CurrentStatus == "Denied" ? "active" : "")"
+             @onclick='() => SetFilter("Denied")'>
+            Denied (@GetCount("Denied"))
+        </div>
+
+        <div class="module-group">Completed</div>
+
+        <div class="module-item @(CurrentStatus == "Closed" ? "active" : "")"
+             @onclick='() => SetFilter("Closed")'>
+            Closed (@GetCount("Closed"))
+        </div>
+
+        <hr />
+
+        <div class="module-item @(CurrentStatus is null ? "active" : "")"
+             @onclick="() => SetFilter(null)">
+            All (@GetTotalCount())
+        </div>
+
+    </aside>
+
+    <!-- ✅ MAIN -->
+    <section class="module-main">
+
+        <!-- ✅ COMMAND BAR -->
+        <div class="module-commandbar">
+
+            <div class="cb-left">
+                <button class="cb-btn" @onclick="NewClaim">+ New Claim</button>
+                <button class="cb-btn" @onclick="Refresh">Find</button>
+            </div>
+
+            <div class="cb-center">
+
+                @if (SelectedClaim is not null)
+                {
+                    @if (SelectedClaim.Status == "Registered")
+                    {
+                        <button class="cb-btn primary" @onclick="AssessSelected">Assess</button>
+                    }
+                    else if (SelectedClaim.Status == "Assessed")
+                    {
+                        <button class="cb-btn primary" @onclick="AcceptSelected">Accept</button>
+                        <button class="cb-btn danger" @onclick="DenySelected">Deny</button>
+                    }
+                    else if (SelectedClaim.Status == "Accepted" ||
+                             SelectedClaim.Status == "Denied")
+                    {
+                        <button class="cb-btn primary" @onclick="CloseSelected">Close</button>
+                    }
+                    else
+                    {
+                        <span class="cb-hint">Closed</span>
+                    }
+                }
+                else
+                {
+                    <span class="cb-hint">
+                        Viewing: @(CurrentStatus ?? "Dashboard")
+                    </span>
+                }
+
+            </div>
+
+            <div class="cb-right">
+
+                @if (SelectedClaimId is not null)
+                {
+                    <button class="cb-btn" @onclick="Back">← Back</button>
+                }
+
+                <button class="cb-btn" @onclick="Refresh">Refresh</button>
+
+            </div>
+
+        </div>
+
+        <!-- ✅ CONTENT -->
+        <!-- Conditional rendering based on CurrentView -->
+        <div class="module-content">
+
+            <!-- ✅ Dashboard always visible -->
+            <div class="content-top">
+                <ClaimsDashboard StatusCounts="_statusCounts"
+                                 OnSelectStatus="SetFilter"
+                                 OnSelectClaim="HandleSelectClaim" />
+            </div>
+
+            <!-- ✅ Work area -->
+            <div class="content-bottom">
+
+                @if (SelectedClaimId is not null)
+                {
+                    <ClaimDetails ClaimId="SelectedClaimId.Value"
+                                  OnBack="Back" />
+                }
+                else
+                {
+                    <ClaimsList StatusFilter="@CurrentStatus"
+                                OnSelectClaim="HandleSelectClaim"
+                                OnStatusCountsChanged="HandleStatusCountsChanged"
+                                @key="ListKey" />
+                }
+
+            </div>
+
+        </div>
+    </section>
 
 </div>
 
 @code {
+
+    // ✅ PARAMETERS FROM WORKSPACE
+    [Parameter] public string? Status { get; set; }
+
+    // ✅ STATE
     private string? CurrentStatus;
     private Guid? SelectedClaimId;
+    private ClaimViewDto? SelectedClaim;
 
-    private void SetFilter(string? status)
+    private string CurrentView = "dashboard";
+
+    private Dictionary<string, int> _statusCounts = new();
+
+    private int _refresh;
+    private string ListKey => $"{CurrentStatus}_{_refresh}";
+
+    // ✅ VIEW CONTROL
+    protected override void OnParametersSet()
     {
-        CurrentStatus = status;
-        SelectedClaimId = null; // if user changes filter, go back to list
-        StateHasChanged();
+        CurrentStatus = Status;
+
+        if (SelectedClaimId is not null)
+        {
+            CurrentView = "details";
+        }
+        else if (!string.IsNullOrWhiteSpace(CurrentStatus))
+        {
+            CurrentView = "list";
+        }
+        else
+        {
+            CurrentView = "dashboard";   // ✅ DEFAULT
+        }
     }
 
-    private void Refresh()
+    // ✅ LIST → DETAILS
+    private async Task HandleSelectClaim(Guid id)
     {
-        // Force list re-render/load; simplest way is to reassign
-        CurrentStatus = CurrentStatus;
-        StateHasChanged();
+        SelectedClaimId = id;
+
+        try
+        {
+            SelectedClaim =
+                await Http.GetFromJsonAsync<ClaimViewDto>($"api/claims/{id}");
+        }
+        catch
+        {
+            SelectedClaim = null;
+        }
     }
 
-    private void HandleSelectClaim(Guid claimId)
-    {
-        SelectedClaimId = claimId;
-        StateHasChanged(); // ensure view switch happens immediately
-    }
-
-    private void HandleBack()
+    private void Back()
     {
         SelectedClaimId = null;
-        StateHasChanged();
+        SelectedClaim = null;
+    }
+
+    // ✅ FILTER
+    private void SetFilter(string? status)
+    {
+        SelectedClaimId = null;
+        SelectedClaim = null;
+
+        CurrentStatus = status;
+
+        Workspace.SetCurrentParameters(new Dictionary<string, object?>
+        {
+            ["Status"] = status
+        });
+
+        CurrentView = string.IsNullOrWhiteSpace(status) ? "dashboard" : "list";
+    }
+
+    // ✅ COUNTS
+    private void HandleStatusCountsChanged(Dictionary<string, int> counts)
+    {
+        _statusCounts = counts ?? new();
+    }
+
+    private int GetCount(string status)
+        => _statusCounts.TryGetValue(status, out var c) ? c : 0;
+
+    private int GetTotalCount()
+        => _statusCounts.Values.Sum();
+
+    // ✅ REFRESH
+    private void Refresh()
+    {
+        _refresh++;
+    }
+
+    // ✅ COMMANDS
+    private async Task AssessSelected()
+    {
+        if (SelectedClaimId is null) return;
+
+        await Http.PostAsJsonAsync(
+            $"api/claims/{SelectedClaimId}/assess",
+            new { actor = "tester" });
+
+        await ReloadSelected();
+    }
+
+    private async Task AcceptSelected()
+    {
+        if (SelectedClaimId is null) return;
+
+        await Http.PostAsJsonAsync(
+            $"api/claims/{SelectedClaimId}/accept",
+            new { actor = "tester" });
+
+        await ReloadSelected();
+    }
+
+    private async Task DenySelected()
+    {
+        if (SelectedClaimId is null) return;
+
+        await Http.PostAsJsonAsync(
+            $"api/claims/{SelectedClaimId}/deny",
+            new { denialReason = "UI", actor = "tester" });
+
+        await ReloadSelected();
+    }
+
+    private async Task CloseSelected()
+    {
+        if (SelectedClaimId is null) return;
+
+        await Http.PostAsJsonAsync(
+            $"api/claims/{SelectedClaimId}/close",
+            new { actor = "tester" });
+
+        await ReloadSelected();
+    }
+
+    private async Task ReloadSelected()
+    {
+        if (SelectedClaimId is null) return;
+
+        SelectedClaim =
+            await Http.GetFromJsonAsync<ClaimViewDto>($"api/claims/{SelectedClaimId}");
+
+        Refresh();   // ✅ single refresh point
+    }
+
+    private void NewClaim()
+    {
+        // placeholder
     }
 }

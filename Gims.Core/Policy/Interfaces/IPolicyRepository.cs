@@ -2,7 +2,7 @@
 
 public interface IPolicyRepository
 {
-    Task<Policy?> GetByIdAsync(Guid id);
-    Task AddAsync(Policy policy);
-    Task UpdateAsync(Policy policy);
+    Task<Policyold?> GetByIdAsync(Guid id);
+    Task AddAsync(Policyold policy);
+    Task UpdateAsync(Policyold policy);
 }

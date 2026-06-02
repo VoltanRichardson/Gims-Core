@@ -1,18 +1,27 @@
 using Gims.App.AppState;
+using Gims.App.Claims.Handlers;
+using Gims.Infrastructure.EF;
 using Gims.UI;
 using Gims.UI.Components;
 using Gims.UI.Registry;
-using Microsoft.FluentUI.AspNetCore.Components;
-using Gims.Infrastructure.EF;
-using Microsoft.EntityFrameworkCore;
-using Gims.App.Claims.Handlers;
 using Gims.UI.Workspace;
+using Microsoft.AspNetCore.Components;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.FluentUI.AspNetCore.Components;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // ------------------------------------------------------------
 // 1. Blazor + Fluent + App Services
 // ------------------------------------------------------------
+builder.Services.AddScoped(sp =>
+{
+    var nav = sp.GetRequiredService<NavigationManager>();
+    return new HttpClient
+    {
+        BaseAddress = new Uri(nav.BaseUri)
+    };
+});
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
@@ -40,14 +49,14 @@ builder.Services.AddScoped<CloseClaimHandler>();
 // ------------------------------------------------------------
 builder.Services.AddSingleton<WorkspaceController>(sp =>
 {
-    Console.WriteLine(">>> DI: Constructing WorkspaceController");
+  //  Console.WriteLine(">>> DI: Constructing WorkspaceController");
 
     var registry = sp.GetRequiredService<UiModuleRegistry>();
     var uiState = sp.GetRequiredService<UiSessionState>();
 
     var wc = new WorkspaceController(registry, uiState);
 
-    Console.WriteLine($">>> DI: WorkspaceController constructed - InstanceId: {wc.InstanceId}");
+  //  Console.WriteLine($">>> DI: WorkspaceController constructed - InstanceId: {wc.InstanceId}");
 
     return wc;
 });
@@ -89,15 +98,15 @@ app.UseExceptionHandler(errorApp =>
 // ------------------------------------------------------------
 // 4. Initialize WorkspaceController AFTER host is built
 // ------------------------------------------------------------
-Console.WriteLine(">>> App Startup: Resolving WorkspaceController for initialization");
+//Console.WriteLine(">>> App Startup: Resolving WorkspaceController for initialization");
 
 var workspace = app.Services.GetRequiredService<WorkspaceController>();
 
-Console.WriteLine($">>> App Startup: Calling WorkspaceController.Initialize - InstanceId: {workspace.InstanceId}");
+//Console.WriteLine($">>> App Startup: Calling WorkspaceController.Initialize - InstanceId: {workspace.InstanceId}");
 
 workspace.Initialize();
 
-Console.WriteLine(">>> App Startup: WorkspaceController initialization complete");
+//Console.WriteLine(">>> App Startup: WorkspaceController initialization complete");
 
 // ------------------------------------------------------------
 // 5. Standard pipeline
