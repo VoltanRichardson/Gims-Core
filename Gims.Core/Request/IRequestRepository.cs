@@ -4,10 +4,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Gims.Core.Product.CoverageOffers;
-
-public enum CoverageOfferStatus
+namespace Gims.Core.Request
 {
-    Active = 1,
-    Inactive = 2
+    internal class IRequestRepository
+    {
+    }
 }

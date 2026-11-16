@@ -15,9 +15,21 @@
 
 	<ItemGroup>
 	  <Compile Remove="NewFolder\**" />
+	  <Compile Remove="Offer\Assumptions\**" />
+	  <Compile Remove="Offer\Clauses\**" />
+	  <Compile Remove="Offer\Evidence\**" />
 	  <Content Remove="NewFolder\**" />
+	  <Content Remove="Offer\Assumptions\**" />
+	  <Content Remove="Offer\Clauses\**" />
+	  <Content Remove="Offer\Evidence\**" />
 	  <EmbeddedResource Remove="NewFolder\**" />
+	  <EmbeddedResource Remove="Offer\Assumptions\**" />
+	  <EmbeddedResource Remove="Offer\Clauses\**" />
+	  <EmbeddedResource Remove="Offer\Evidence\**" />
 	  <None Remove="NewFolder\**" />
+	  <None Remove="Offer\Assumptions\**" />
+	  <None Remove="Offer\Clauses\**" />
+	  <None Remove="Offer\Evidence\**" />
 	</ItemGroup>
 
 	<ItemGroup>
@@ -38,7 +50,6 @@
     <Folder Include="Common\ValueObjects\" />
     <Folder Include="Billing\" />
     <Folder Include="Party\ValueObject\" />
-    <Folder Include="Proposal\" />
     <Folder Include="Policy\Aggregates\" />
     <Folder Include="Policy\Entities\Allocation\" />
     <Folder Include="Policy\Entities\CorrelationGroup\" />

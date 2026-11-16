@@ -6,9 +6,9 @@ using System.Threading.Tasks;
 
 namespace Gims.Core.Product.CoverageOffers;
 
-public sealed class CoverageOffer
+public sealed class CoverageTemplate
 {
-    private CoverageOffer()
+    private CoverageTemplate()
     {
     }
 
@@ -20,9 +20,9 @@ public sealed class CoverageOffer
 
     public string? Description { get; private set; }
 
-    public CoverageOfferStatus Status { get; private set; }
+    public CoverageTemplateStatus Status { get; private set; }
 
-    public static CoverageOffer Create(
+    public static CoverageTemplate Create(
         string code,
         string name,
         string? description = null)
@@ -33,13 +33,13 @@ public sealed class CoverageOffer
         if (string.IsNullOrWhiteSpace(name))
             throw new ArgumentException("Coverage offer name is required.");
 
-        return new CoverageOffer
+        return new CoverageTemplate
         {
             Id = Guid.NewGuid(),
             Code = code,
             Name = name,
             Description = description,
-            Status = CoverageOfferStatus.Active
+            Status = CoverageTemplateStatus.Active
         };
     }
 
@@ -58,11 +58,11 @@ public sealed class CoverageOffer
 
     public void Activate()
     {
-        Status = CoverageOfferStatus.Active;
+        Status = CoverageTemplateStatus.Active;
     }
 
     public void Deactivate()
     {
-        Status = CoverageOfferStatus.Inactive;
+        Status = CoverageTemplateStatus.Inactive;
     }
 }
