@@ -278,11 +278,11 @@ public sealed partial class Policy
 
         endorsement.MakeEffective();
 
-        var newVersion = PolicyVersion.CreateNextVersion(this, snapshot);
+        //var newVersion = PolicyVersion.CreateNextVersion(this, snapshot);
 
-        _versions.Add(newVersion);
+        //_versions.Add(newVersion);
 
-        return newVersion;
+        //return newVersion;
     }
 
 

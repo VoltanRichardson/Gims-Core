@@ -1,5 +1,6 @@
 ﻿using Gims.Core.Address.Enum;
 using Gims.Core.Address.ValueObject;
+using Gims.Core.Customer.Addresses;
 
 namespace Gims.Core.Address;
 
@@ -8,8 +9,6 @@ public class Address
     public Guid AddressId { get; private set; }
 
     public string AddressNumber { get; private set; }
-
-    public AddressType AddressType { get; private set; }
 
     public string Line1 { get; private set; }
 
@@ -31,7 +30,6 @@ public class Address
 
     public Address(
         string addressNumber,
-        AddressType addressType,
         string line1,
         string? line2,
         string city,
@@ -39,11 +37,19 @@ public class Address
         string country,
         string? postalCode)
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(addressNumber);
+
+        ArgumentException.ThrowIfNullOrWhiteSpace(line1);
+
+        ArgumentException.ThrowIfNullOrWhiteSpace(city);
+
+        ArgumentException.ThrowIfNullOrWhiteSpace(parish);
+
+        ArgumentException.ThrowIfNullOrWhiteSpace(country);
+
         AddressId = Guid.NewGuid();
 
         AddressNumber = addressNumber;
-
-        AddressType = addressType;
 
         Line1 = line1;
 
@@ -68,6 +74,14 @@ public class Address
         string country,
         string? postalCode)
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(line1);
+
+        ArgumentException.ThrowIfNullOrWhiteSpace(city);
+
+        ArgumentException.ThrowIfNullOrWhiteSpace(parish);
+
+        ArgumentException.ThrowIfNullOrWhiteSpace(country);
+
         Line1 = line1;
 
         Line2 = line2;
@@ -80,6 +94,7 @@ public class Address
 
         PostalCode = postalCode;
     }
+
 
     public void Deactivate()
     {

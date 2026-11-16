@@ -1,4 +1,6 @@
-﻿namespace Gims.Core.Party;
+﻿using Gims.Core.Party.Enum;
+
+namespace Gims.Core.Party;
 
 public class Party
 {
@@ -12,11 +14,63 @@ public class Party
 
     public PartyStatus Status { get; private set; }
 
-    private readonly List<Contact> _contacts = [];
+    private readonly List<ContactInfo> _contacts = [];
 
     private readonly List<Identifier> _identifiers = [];
 
-    private readonly List<PartyAddress> _addresses = [];
+    public IReadOnlyCollection<ContactInfo> Contacts =>
+        _contacts.AsReadOnly();
 
-    private readonly List<PartyRelationship> _relationships = [];
+    public IReadOnlyCollection<Identifier> Identifiers =>
+        _identifiers.AsReadOnly();
+
+    private Party()
+    {
+    }
+
+    public Party(
+        string partyNumber,
+        PartyType partyType,
+        string displayName)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(partyNumber);
+        ArgumentException.ThrowIfNullOrWhiteSpace(displayName);
+
+        PartyId = Guid.NewGuid();
+        PartyNumber = partyNumber;
+        PartyType = partyType;
+        DisplayName = displayName;
+        Status = PartyStatus.Active;
+    }
+
+    public void AddContact(ContactInfo contact)
+    {
+        ArgumentNullException.ThrowIfNull(contact);
+
+        _contacts.Add(contact);
+    }
+
+    public void AddIdentifier(Identifier identifier)
+    {
+        ArgumentNullException.ThrowIfNull(identifier);
+
+        _identifiers.Add(identifier);
+    }
+
+    public void Deactivate()
+    {
+        Status = PartyStatus.Inactive;
+    }
+
+    public void Activate()
+    {
+        Status = PartyStatus.Active;
+    }
+
+    public void UpdateDisplayName(string displayName)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(displayName);
+
+        DisplayName = displayName;
+    }
 }

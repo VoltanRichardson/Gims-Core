@@ -21,6 +21,11 @@
 	</ItemGroup>
 
 	<ItemGroup>
+	  <Compile Remove="Party\Organization.cs" />
+	  <Compile Remove="Party\Person.cs" />
+	</ItemGroup>
+
+	<ItemGroup>
 	  <None Remove="Policy\Policy.phase2" />
 	</ItemGroup>
 	
@@ -32,6 +37,7 @@
     <Folder Include="Common\Enums\" />
     <Folder Include="Common\ValueObjects\" />
     <Folder Include="Billing\" />
+    <Folder Include="Party\ValueObject\" />
     <Folder Include="Proposal\" />
     <Folder Include="Policy\Aggregates\" />
     <Folder Include="Policy\Entities\Allocation\" />
