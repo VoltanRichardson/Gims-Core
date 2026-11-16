@@ -4,15 +4,15 @@ public sealed class TreatyVersion
 {
     public Guid TreatyVersionId { get; } = Guid.NewGuid();
 
-    public Guid TreatyId { get; }
-    public Treaty Treaty { get; }
+    public Guid TreatyId { get; private set; }
+    public Treaty Treaty { get; private set; }
 
-    public DateTime EffectiveFrom { get; }
-    public DateTime EffectiveTo { get; }
+    public DateTime EffectiveFrom { get; private set; }
+    public DateTime EffectiveTo { get; private set; }
 
-    public string StructureType { get; } // e.g. "Layered"
-    public string StructureJson { get; } // flexible structure definition
-
+    public string StructureType { get; private set; } // e.g. "Layered"
+    public string StructureJson { get; private set; } // flexible structure definition
+    private TreatyVersion() { } // for EF
     public TreatyVersion(
         Guid treatyId,
         DateTime from,
@@ -27,6 +27,16 @@ public sealed class TreatyVersion
         StructureJson = structureJson;
     }
 
+    public static TreatyVersion Empty()
+    {
+        return new TreatyVersion(
+            Guid.Empty,
+            DateTime.MinValue,
+            DateTime.MaxValue,
+            "Default Structure",
+            "{}"    
+        );
+    }
     public bool IsActiveOn(DateTime date)
         => date >= EffectiveFrom && date <= EffectiveTo;
 }

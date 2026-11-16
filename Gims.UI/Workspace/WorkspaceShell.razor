@@ -5,6 +5,7 @@
 @using Microsoft.AspNetCore.Components
 @using Microsoft.AspNetCore.Components.Rendering
 @using Microsoft.JSInterop
+@using Gims.UI.Policy
 
 @inject IJSRuntime JS
 @inject WorkspaceController Workspace
@@ -13,11 +14,11 @@
 
 @namespace Gims.UI.Workspace
 
-<div class="workspace-content">
+<div class="workspace-container">
     @if (Workspace.CurrentModule is null)
     {
-        <div class="empty-state">
-            Select a module to begin.
+        <div class="workspace-empty">
+            <span><strong>Select a module to begin.</strong></span>
         </div>
     }
     else
@@ -43,7 +44,8 @@
                               @key="module.Code" />
         }
     }
-</div>
+   
+</div> 
 
 @code {
     [Parameter] public RenderFragment ChildContent { get; set; } = default!; 

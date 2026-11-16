@@ -1,12 +1,13 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
-
-namespace Gims.UI.Registry;
+using Gims.UI.Registry;
+namespace Gims.SysMan;
 
 public static class ModuleRegistryExtensions
 {
-    public static IServiceCollection AddUiModuleMetadata(this IServiceCollection services)
+   //public static IServiceCollection AddUiModuleMetadata(this IServiceCollection services)
+public static IServiceCollection AddSysMan(this IServiceCollection services)
     {
-        services.AddSingleton<UiModuleRegistry>(_ => 
+        services.AddSingleton<IModuleRegistry>(_ => 
         {
             var registry = new UiModuleRegistry();
 
@@ -96,8 +97,7 @@ public static class ModuleRegistryExtensions
             {
                 Id = Guid.Parse("55555555-5555-5555-5555-555555555555"),
                 Code = "claims",
-                Name = "Claims",
-                Icon = "⚖️",
+                Name = "Claims",                Icon = "⚖️",
                 Component = typeof(Gims.UI.Claims.Claims),
                 IsPermanent = false,
                 Order = 40,

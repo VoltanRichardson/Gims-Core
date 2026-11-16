@@ -31,23 +31,20 @@
   <ItemGroup>
     <Folder Include="Common\Enums\" />
     <Folder Include="Common\ValueObjects\" />
-    <Folder Include="Customer\" />
     <Folder Include="Billing\" />
+    <Folder Include="Proposal\" />
     <Folder Include="Policy\Aggregates\" />
-    <Folder Include="Policy\Entities\CorrelationGroup\" />
     <Folder Include="Policy\Entities\Allocation\" />
+    <Folder Include="Policy\Entities\CorrelationGroup\" />
     <Folder Include="Policy\Entities\RiskGroup\" />
     <Folder Include="Policy\Events\" />
+    <Folder Include="Product\ValuObjecst\" />
     <Folder Include="Report\" />
     <Folder Include="SysMan\Pages\" />
   </ItemGroup>
 
   <ItemGroup>
-	  <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.11" />
-	  <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.11">
-	    <PrivateAssets>all</PrivateAssets>
-	    <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-	  </PackageReference>
+	  <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.12" />
 	  <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="9.0.11" />
 	  <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="9.0.11" />  
   </ItemGroup>

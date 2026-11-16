@@ -1,16 +1,14 @@
-﻿@using Gims.UI.Shared.ModuleLayout
-@using Microsoft.AspNetCore.Components
-@using Microsoft.AspNetCore.Components.Web
+﻿@using Microsoft.AspNetCore.Components.Web
 @using Gims.UI.Registry
-@using Gims.UI.Workspace
 
 @inject WorkspaceController Workspace
 @implements IDisposable
 
 @namespace Gims.UI.Workspace
 
-<div class="workspace-tabs-container">
-    <div class="workspace-tabs">
+
+ <div class="workspace-tabs-chrome">
+     <div class="workspace-tabs"> 
         @if (Workspace.Tabs is not null && Workspace.Tabs.Any())
         {
             @foreach (var module in Workspace.Tabs)
@@ -32,7 +30,6 @@
                     }
                 </div>
             }
-
         }
         else
         {
@@ -41,6 +38,7 @@
             </div>
         }
         <!-- OPEN MODULE BUTTON -->
+    
         <button class="workspace-tab add-tab-button"
                 @onclick="ShowModulePicker">
             <span class="add-tab-icon">+</span>

@@ -1,27 +1,28 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-public class InsureItemGroupConfiguration : IEntityTypeConfiguration<InsureItemGroup>
-{
-    public void Configure(EntityTypeBuilder<InsureItemGroup> builder)
-    {
-        builder.ToTable("InsureItemGroups");
 
-        builder.HasKey(g => g.InsureItemGroupId);
+//public class InsureItemGroupConfiguration : IEntityTypeConfiguration<InsureItemGroup>
+//{
+//    public void Configure(EntityTypeBuilder<InsureItemGroup> builder)
+//    {
+//        builder.ToTable("InsureItemGroups");
 
-        builder.Property(g => g.Name)
-               .HasMaxLength(200)
-               .IsRequired();
+//        builder.HasKey(g => g.InsureItemGroupId);
 
-        builder.Property(g => g.Description)
-               .HasMaxLength(500);
+//        builder.Property(g => g.Name)
+//               .HasMaxLength(200)
+//               .IsRequired();
 
-        // Optional FK to Policy
-        builder.HasOne(g => g.Policy)
-               .WithMany(p => p.ItemGroups)
-               .HasForeignKey(g => g.PolicyId)
-               .OnDelete(DeleteBehavior.Restrict);
+//        builder.Property(g => g.Description)
+//               .HasMaxLength(500);
 
-        builder.Navigation(g => g.ItemLinks).AutoInclude(false);
-    }
-}
+//        // Optional FK to Policy
+//        builder.HasOne(g => g.Policy)
+//               .WithMany(p => p.ItemGroups)
+//               .HasForeignKey(g => g.PolicyId)
+//               .OnDelete(DeleteBehavior.Restrict);
+
+//        builder.Navigation(g => g.ItemLinks).AutoInclude(false);
+//    }
+//}

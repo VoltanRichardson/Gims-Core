@@ -1,4 +1,4 @@
-﻿using Gims.Core.Policy;
+﻿using Gims.Core.Policy.Entities.Policy;
 
 public class InsureItemGroup
 {
@@ -8,7 +8,7 @@ public class InsureItemGroup
 
     // Optional link to Policy
     public Guid? PolicyId { get; private set; }
-    public Policyold? Policy { get; private set; }
+    public Policy? Policy { get; private set; }
 
     private readonly List<InsureItemGroupLink> _itemLinks = new();
     public IReadOnlyCollection<InsureItemGroupLink> ItemLinks => _itemLinks;

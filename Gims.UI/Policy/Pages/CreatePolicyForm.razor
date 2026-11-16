@@ -1,0 +1,31 @@
+﻿@using Gims.Contracts.Policy
+@inject PolicyApiClient PolicyApiClient
+<h3>Create Policy</h3>
+
+<div class="mb-3">
+    <input class="form-control"
+           placeholder="Policy Number"
+           @bind="newPolicyNumber" />
+</div>
+
+<button class="btn btn-primary" @onclick="CreatePolicy">
+    Create Policy
+</button>
+
+@code {
+    private string newPolicyNumber = string.Empty;
+
+    private async Task CreatePolicy()
+    {
+        var request = new CreatePolicyRequest
+        {
+            PolicyNumber = newPolicyNumber
+        };
+
+        await PolicyApiClient.CreatePolicy(request);
+
+        newPolicyNumber = string.Empty;
+
+      //  await LoadPolicies(); // refresh list
+    }
+}

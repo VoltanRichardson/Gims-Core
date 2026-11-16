@@ -1,101 +1,73 @@
-﻿@using Gims.UI.Workspace
+﻿@using Gims.UI.Policy.Services
+@using Gims.UI.Services
+@using Gims.UI.Workspace
+@using Gims.Contracts.Policy
 @using Microsoft.AspNetCore.Components.Web
+
 @inject WorkspaceController Workspace
+@inject PolicyQueryService PolicyQueryService
+@inject PolicyCommandService PolicyCommandService
+
 @implements IDisposable
+@namespace Gims.UI.Policy
 
-<h3>Policy Administration</h3>
+<div class="policy-landing">
 
-<div class="policy-filters">
+    <!-- TOOLBAR -->
+    <div class="list-toolbar">
+        <button class="filter-toggle" @onclick="ToggleFilters">
+            @(ShowFilters ? "▼ Filters" : "▶ Filters")
+        </button>
 
-    <!-- ✅ SEARCH -->
-    <input type="text"
-           placeholder="Search (customer, policy...)"
-           @bind="SearchText"
-           @bind:event="oninput" />
+        <span>
+            Policies (@FilteredPolicies.Count)
+        </span>
+    </div>
 
-    <!-- ✅ PRODUCT FILTER -->
-    <select @bind="SelectedProduct">
-        <option value="">All Products</option>
+    <!-- FILTER DRAWER -->
+    
+    @if (ShowFilters)
+    {
+        <div class="policy-filters">
+            <input type="text"
+                   placeholder="Search (customer, policy...)"
+                   @bind="SearchText"
+                   @bind:event="oninput" />
 
-        @foreach (var product in ProductOptions)
-        {
-            <option value="@product">@product</option>
-        }
-    </select>
+            <select @bind="SelectedProduct">
+                <option value="">All Products</option>
+                @foreach (var product in ProductOptions)
+                {
+                    <option value="@product">@product</option>
+                }
+            </select>
 
-    <!-- ✅ STATUS FILTER -->
-    <select @bind="SelectedStatus">
-        <option value="">All Status</option>
-        <option value="Active">Active</option>
-        <option value="Expired">Expired</option>
-        <option value="Cancelled">Cancelled</option>
-    </select>
+            <select @bind="SelectedStatus">
+                <option value="">All Status</option>
+                <option value="Active">Active</option>
+                <option value="Expired">Expired</option>
+                <option value="Cancelled">Cancelled</option>
+            </select>
 
-    <!-- ✅ CLEAR -->
-    <button @onclick="ClearFilters">
-        Clear Filters
-    </button>
+            <button @onclick="ClearFilters">Clear Filters</button>
+        </div>
+    }
 
-  <p class="result-count">
-        Showing @FilteredPolicies.Count policies
-    </p>
-
+    <!-- POLICY LIST -->
+    <div class="policy-list-panel">
+        <div class="policy-list">
+            @foreach (var p in FilteredPolicies)
+            {
+                <div class="policy-row @(p.PolicyId == SelectedPolicyId ? "selected" : "")"
+                     @onclick="() => OpenPolicy(p)">
+                    <div class="policy-number">@p.PolicyNumber</div>
+                    <div class="policy-customer">@p.CustomerName</div>
+                </div>
+            }
+        </div>
+    </div>
 
 </div>
-
-<table class="policy-table">
-    <thead>
-        <tr>
-           
-            <th @onclick='() => SortBy("PolicyNumber")'>
-                Policy #
-                @if (_sortColumn == "PolicyNumber")
-                {
-                    <span>@(_sortAscending ? "▲" : "▼")</span>
-                }
-            </th>
-
-            
-            <th @onclick='() => SortBy("CustomerName")'>
-                Customer
-                @if (_sortColumn == "CustomerName")
-                {
-                    <span>@(_sortAscending ? "▲" : "▼")</span>
-                }
-            </th>
-            <th @onclick='() => SortBy("Product")'>
-                Product
-                @if (_sortColumn == "Product")
-                {
-                    <span>@(_sortAscending ? "▲" : "▼")</span>
-                }
-            </th>
-
-            <th @onclick='() => SortBy("Status")'>
-                Status
-                @if (_sortColumn == "Status")
-                {
-                    <span>@(_sortAscending ? "▲" : "▼")</span>
-                }
-            </th>
-        </tr>
-    </thead>
-     <tbody>
-
-       @foreach (var policy in FilteredPolicies)
-        {
-            <tr @onclick="@(() => OpenPolicy(policy))">
-                <td>@policy.PolicyNumber</td>
-                <td>@policy.CustomerName</td>
-                <td>@policy.ProductName</td>
-                <td>@policy.Status</td>
-            </tr>
-        }
-    
-
-     </tbody>
-</table>
- @* <button class="cb-btn" @onclick="TestButton">Policy Landing</button>  *@
 
 @code {
     private string? _searchText;
@@ -105,10 +77,10 @@
         set
         {
             _searchText = value;
-            ApplyFilters();   // ✅ runs automatically
+            ApplyFilters();   
         }
     }
-
+    private bool ShowFilters;
     private string? _sortColumn;
     private bool _sortAscending = true;
 
@@ -128,7 +100,6 @@
     }
 
     private string? _selectedStatus;
-
     private string? SelectedStatus
     {
         get => _selectedStatus;
@@ -144,29 +115,20 @@
 
     private List<PolicyVm> AllPolicies = new();
     private List<PolicyVm> FilteredPolicies = new();
-    private List<PolicyVm> LoadPolicies()
-    {
-        return new List<PolicyVm>
-    {
-        new() { PolicyId = Guid.NewGuid(), PolicyNumber = "P-1001", CustomerName = "John Smith",ProductName = "Motor",Status ="Active" },
-        new() { PolicyId = Guid.NewGuid(), PolicyNumber = "P-1002", CustomerName = "Jane Doe",ProductName ="Property" ,Status = "Expired" },
-        new() { PolicyId = Guid.NewGuid(), PolicyNumber = "P-1003", CustomerName = "Voltan Richarson",ProductName = "Property",Status ="Active" },
-        new() { PolicyId = Guid.NewGuid(), PolicyNumber = "P-1004", CustomerName = "Jane Doe",ProductName= "Motor" ,Status = "Cancelled" },
-        new() { PolicyId = Guid.NewGuid(), PolicyNumber = "P-1005", CustomerName = "John Smith",ProductName= "Liability",Status ="Active" },
-        new() { PolicyId = Guid.NewGuid(), PolicyNumber = "P-1006", CustomerName = "Voltan Richardson",ProductName= "Motor" ,Status = "Active" }
-    };
-    }
     public string? ProductName { get; set; }
 
     // Example product list (later from backend)
     private List<string> ProductOptions = new()
-{
-    "Motor",
-    "Property",
-    "Marine",
-    "Liability"
-};
-    
+    {
+     "Motor",
+     "Property",
+     "Marine",
+     "Liability"
+    };
+    private void ToggleFilters()
+    {
+        ShowFilters = !ShowFilters;
+    }
     private void ApplyFilters()
     {
         IEnumerable<PolicyVm> result = AllPolicies;
@@ -228,10 +190,7 @@
             };
         }
 
-        // ✅ FINAL ASSIGNMENT
         FilteredPolicies = result.ToList();
-
-        Console.WriteLine($"Sorted column: {_sortColumn}, asc: {_sortAscending}");
     }
     private void ClearFilters()
     {
@@ -256,12 +215,11 @@
         ApplyFilters(); // ✅ reuse pipeline
     }
 
-    protected override void OnInitialized()
-    {
-        AllPolicies = LoadPolicies();        // however you currently load
-        FilteredPolicies = AllPolicies.ToList();   // ✅ THIS LINE IS CRITICAL
-        Workspace.OnChange += HandleChange;
-    }
+    protected override async Task OnInitializedAsync()
+{
+    AllPolicies = await PolicyQueryService.GetPoliciesAsync();
+    ApplyFilters();
+}
     private void HandleChange()
     {
         InvokeAsync(StateHasChanged);
@@ -273,7 +231,6 @@
   
     private void OpenPolicy(PolicyVm policy)
     {
-        // Console.WriteLine($"Opening policy: {policy.PolicyNumber}");
     
         Workspace.OpenModule("policy", new Dictionary<string, object?>
         {
@@ -284,26 +241,10 @@
     }
     private void OnRowClick(Guid policyId)
     {
-        Console.WriteLine($"CLICKED {policyId}");
-
         var policy = FilteredPolicies.First(x => x.PolicyId == policyId);
-
         OpenPolicy(policy);
     }
-    private void TestButton()
-    {
-        Console.WriteLine("Policy Landing clicked");
-    }
-    class PolicyVm
-    {
-        public Guid PolicyId { get; set; }
-        public string PolicyNumber { get; set; } = "";
-        public string CustomerName { get; set; } = "";
-        public string ProductName { get; set; } = "";
-        public string Status { get; set; } = ""; // Example: "Active", "Expired", "Cancelled"
-        
-    }
-    
+   
     private Guid? SelectedPolicyId =>
             Get<Guid?>("PolicyId");
 

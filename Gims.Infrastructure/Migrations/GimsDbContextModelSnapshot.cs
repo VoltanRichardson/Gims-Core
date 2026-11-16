@@ -17,7 +17,7 @@ namespace Gims.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.11")
+                .HasAnnotation("ProductVersion", "9.0.12")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -114,6 +114,27 @@ namespace Gims.Infrastructure.Migrations
                     b.HasIndex("ClaimId");
 
                     b.ToTable("ClaimHistories", (string)null);
+                });
+
+            modelBuilder.Entity("Gims.Core.Policy.Entities.Policy.Policy", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("PolicyNumber")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ProductCode")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("TermType")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Policies", (string)null);
                 });
 
             modelBuilder.Entity("Gims.Core.SysMan.Entities.GimsModule", b =>
@@ -401,6 +422,200 @@ namespace Gims.Infrastructure.Migrations
                     b.HasKey("UserId", "LoginProvider", "Name");
 
                     b.ToTable("AspNetUserTokens", (string)null);
+                });
+
+            modelBuilder.Entity("Gims.Core.Policy.Entities.Policy.Policy", b =>
+                {
+                    b.OwnsOne("Gims.Core.Policy.Entities.Policy.PolicyHolder", "PolicyHolder", b1 =>
+                        {
+                            b1.Property<Guid>("PolicyId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<string>("Identifier")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("PolicyHolderIdentifier");
+
+                            b1.Property<string>("Name")
+                                .IsRequired()
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("PolicyHolderName");
+
+                            b1.Property<string>("Type")
+                                .HasColumnType("nvarchar(max)")
+                                .HasColumnName("PolicyHolderType");
+
+                            b1.HasKey("PolicyId");
+
+                            b1.ToTable("Policies");
+
+                            b1.WithOwner()
+                                .HasForeignKey("PolicyId");
+                        });
+
+                    b.OwnsMany("Gims.Core.Policy.Entities.Policy.PolicyVersion", "Versions", b1 =>
+                        {
+                            b1.Property<Guid>("Id")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<Guid>("CreatedByEndorsementId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<DateTime>("EffectiveFrom")
+                                .HasColumnType("datetime2")
+                                .HasColumnName("EffectiveFrom");
+
+                            b1.Property<DateTime>("EffectiveTo")
+                                .HasColumnType("datetime2")
+                                .HasColumnName("EffectiveTo");
+
+                            b1.Property<Guid>("PolicyId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<int>("VersionNumber")
+                                .HasColumnType("int");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("PolicyId");
+
+                            b1.ToTable("PolicyVersions", (string)null);
+
+                            b1.WithOwner()
+                                .HasForeignKey("PolicyId");
+
+                            b1.OwnsOne("Gims.Core.Policy.Entities.Policy.PolicySnapshot", "Snapshot", b2 =>
+                                {
+                                    b2.Property<Guid>("PolicyVersionId")
+                                        .HasColumnType("uniqueidentifier");
+
+                                    b2.Property<int>("FinancialState")
+                                        .HasColumnType("int");
+
+                                    b2.HasKey("PolicyVersionId");
+
+                                    b2.ToTable("PolicyVersions");
+
+                                    b2.WithOwner()
+                                        .HasForeignKey("PolicyVersionId");
+
+                                    b2.OwnsMany("Gims.Core.Policy.Entities.Coverage", "Coverages", b3 =>
+                                        {
+                                            b3.Property<Guid>("Id")
+                                                .HasColumnType("uniqueidentifier");
+
+                                            b3.Property<Guid>("CoverageTypeId")
+                                                .HasColumnType("uniqueidentifier");
+
+                                            b3.Property<string>("Name")
+                                                .IsRequired()
+                                                .HasColumnType("nvarchar(max)");
+
+                                            b3.Property<Guid>("PolicyVersionId")
+                                                .HasColumnType("uniqueidentifier");
+
+                                            b3.Property<decimal>("Premium")
+                                                .HasPrecision(18, 2)
+                                                .HasColumnType("decimal(18,2)");
+
+                                            b3.Property<decimal>("SumInsured")
+                                                .HasPrecision(18, 2)
+                                                .HasColumnType("decimal(18,2)");
+
+                                            b3.HasKey("Id");
+
+                                            b3.HasIndex("PolicyVersionId");
+
+                                            b3.ToTable("PolicyVersionCoverages", (string)null);
+
+                                            b3.WithOwner()
+                                                .HasForeignKey("PolicyVersionId");
+                                        });
+
+                                    b2.OwnsMany("Gims.Core.Policy.Entities.Risk.PolicyRisk", "Risks", b3 =>
+                                        {
+                                            b3.Property<Guid>("Id")
+                                                .HasColumnType("uniqueidentifier");
+
+                                            b3.Property<string>("Description")
+                                                .IsRequired()
+                                                .HasColumnType("nvarchar(max)");
+
+                                            b3.Property<Guid>("PolicyVersionId")
+                                                .HasColumnType("uniqueidentifier");
+
+                                            b3.Property<decimal>("SumInsured")
+                                                .HasPrecision(18, 2)
+                                                .HasColumnType("decimal(18,2)");
+
+                                            b3.HasKey("Id");
+
+                                            b3.HasIndex("PolicyVersionId");
+
+                                            b3.ToTable("PolicyVersionRisks", (string)null);
+
+                                            b3.WithOwner()
+                                                .HasForeignKey("PolicyVersionId");
+                                        });
+
+                                    b2.Navigation("Coverages");
+
+                                    b2.Navigation("Risks");
+                                });
+
+                            b1.Navigation("Snapshot")
+                                .IsRequired();
+                        });
+
+                    b.OwnsMany("Gims.Core.Policy.Entities.PolicyEndorsement.Endorsements", "Endorsements", b1 =>
+                        {
+                            b1.Property<Guid>("Id")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<int>("Category")
+                                .HasColumnType("int");
+
+                            b1.Property<Guid>("PolicyId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<string>("Reason")
+                                .IsRequired()
+                                .HasColumnType("nvarchar(max)");
+
+                            b1.Property<DateTime>("RequestedEffectiveDate")
+                                .HasColumnType("datetime2");
+
+                            b1.Property<string>("RiskGroup")
+                                .HasColumnType("nvarchar(max)");
+
+                            b1.Property<Guid?>("SelectedTreatyId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<Guid?>("SelectedTreatyVersionId")
+                                .HasColumnType("uniqueidentifier");
+
+                            b1.Property<int>("State")
+                                .HasColumnType("int");
+
+                            b1.Property<int>("Type")
+                                .HasColumnType("int")
+                                .HasColumnName("EndorsementType");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("PolicyId");
+
+                            b1.ToTable("PolicyEndorsements", (string)null);
+
+                            b1.WithOwner()
+                                .HasForeignKey("PolicyId");
+                        });
+
+                    b.Navigation("Endorsements");
+
+                    b.Navigation("PolicyHolder")
+                        .IsRequired();
+
+                    b.Navigation("Versions");
                 });
 
             modelBuilder.Entity("Gims.Core.SysMan.Entities.GimsRoleModule", b =>

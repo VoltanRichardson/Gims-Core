@@ -11,17 +11,17 @@
 
         <div class="summary-row">
             <span>Status</span>
-            <strong>Active</strong>
+            <strong>@Status</strong>
         </div>
 
         <div class="summary-row">
             <span>Effective</span>
-            <strong>01 Jan 2025</strong>
+            <strong>@EffectiveDate</strong>
         </div>
 
         <div class="summary-row">
             <span>Expiry</span>
-            <strong>31 Dec 2025</strong>
+            <strong>@ExpiryDate</strong>
         </div>
     </div>
 
@@ -33,15 +33,15 @@
             <h3>Financial</h3>
             <div class="summary-row">
                 <span>Gross Premium</span>
-                <strong>$1,200</strong>
+                <strong>@Summary?.GrossPremium.ToString("C")</strong>
             </div>
             <div class="summary-row">
                 <span>Ceded</span>
-                <strong>$700</strong>
+                <strong>@Summary?.CededPremium.ToString("C")</strong>
             </div>
             <div class="summary-row highlight">
                 <span>Net Retained</span>
-                <strong>$500</strong>
+                <strong>@Summary?.NetPremium.ToString("C")</strong>
             </div>
         </div>
         <div class="card clickable"
@@ -51,23 +51,23 @@
 
             <div class="summary-row">
                 <span>Total Risks</span>
-                <strong>2</strong>
+                <strong>@RiskCount</strong>
             </div>
 
             <div class="summary-row">
                 <span>Total Value</span>
-                <strong>$250,000</strong>
+                <strong>@TotalRiskValue.ToString("C")</strong>
             </div>
 
             <div class="summary-row">
                 <span>Main Risk</span>
-                <strong>Motor Vehicle</strong>
+                <strong>@MainRiskType</strong>
             </div>
         </div>
 
     </div>
 
-    <!-- ✅ BILLING + ENDORSEMENTS -->
+    <!-- ✅ BILLING -->
     <div class="split">
         <div class="card clickable"
              @onclick='() => Navigate("billing")'>
@@ -76,30 +76,44 @@
 
             <div class="summary-row">
                 <span>Current Balance</span>
-                <strong>$150</strong>
+                <strong>$@(Summary?.CurrentBalance.ToString("C") ?? "$0.00")</strong>
             </div>
 
             <div class="summary-row">
-                <span>Last Payment</span>
-                <strong>15 Feb 2025</strong>
+                <span>Last Payment Date</span>
+                <strong>@(Summary?.LastPaymentDate?.ToString("dd MMM yyyy") ?? "-")</strong>
             </div>
 
             <div class="summary-row">
-                <span>Next Due</span>
-                <strong>15 Mar 2025</strong>
+                <span>Next Due Date</span>
+                <strong>@(Summary?.NextDueDate?.ToString("dd MMM yyyy") ?? "-")</strong>
             </div>
         </div>
 
+        <!-- ✅ ENDORSEMENTS -->
         <div class="card clickable"
-            @onclick='() => Navigate("endorsements")'>
-            <h3> Endorsement</h3>
+             @onclick='() => Navigate("endorsements")'>
+
+            <h3>Endorsements</h3>
+
             <div class="summary-row">
-                <span>Next Due</span>
-                <strong>15 Mar 2025</strong>
+                <span>Total</span>
+                <strong>@EndorsementCount</strong>
+            </div>
+
+            <div class="summary-row">
+                <span>Latest</span>
+                <strong>@LatestEndorsement</strong>
+            </div>
+
+            <div class="summary-row">
+                <span>Status</span>
+                <strong>@LatestEndorsementStatus</strong>
             </div>
         </div>
     </div>
  </div>
+
 @code {
     // [Parameter] public Guid PolicyId { get; set; }
         
@@ -112,6 +126,33 @@
 
     private string CustomerName =>
         Get<string?>("CustomerName") ?? "(Unknown)";
+
+    private string Status =>
+    Summary?.Status ?? "Unknown";
+
+    private string EffectiveDate =>
+        Summary?.EffectiveDate?.ToString("dd MMM yyyy") ?? "-";
+
+    private string ExpiryDate =>
+        Summary?.ExpiryDate?.ToString("dd MMM yyyy") ?? "-";
+
+    private int RiskCount =>
+        Summary?.RiskCount ?? 0;
+
+    private decimal TotalRiskValue =>
+        Summary?.TotalRiskValue ?? 0;
+
+    private string MainRiskType =>
+        Summary?.MainRiskType ?? "-";
+
+    private int EndorsementCount =>
+        Summary?.EndorsementCount ?? 0;
+
+    private string LatestEndorsement =>
+        Summary?.LatestEndorsement ?? "-";
+
+    private string LatestEndorsementStatus =>
+        Summary?.LatestEndorsementStatus ?? "-";
 
     private T Get<T>(string key)
     {

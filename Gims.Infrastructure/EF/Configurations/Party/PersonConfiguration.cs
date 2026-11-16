@@ -2,25 +2,39 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-public class PersonConfiguration : IEntityTypeConfiguration<Person>
+namespace Gims.Infrastructure.EF.Configurations.Party
 {
-    public void Configure(EntityTypeBuilder<Person> builder)
+    public class PersonConfiguration : IEntityTypeConfiguration<Person>
     {
-        builder.ToTable("Persons");
-
-        builder.OwnsOne(p => p.Address, a =>
+        public void Configure(EntityTypeBuilder<Person> builder)
         {
-            a.Property(x => x.Line1).HasColumnName("AddressLine1");
-            a.Property(x => x.Line2).HasColumnName("AddressLine2");
-            a.Property(x => x.City).HasColumnName("City");
-            a.Property(x => x.Country).HasColumnName("Country");
-            a.Property(x => x.PostalCode).HasColumnName("PostalCode");
-        });
+            builder.ToTable("Persons");
 
-        builder.OwnsOne(p => p.ContactInfo, ci =>
-        {
-            ci.Property(x => x.Email).HasColumnName("Email");
-            ci.Property(x => x.Phone).HasColumnName("Phone");
-        });
+            builder.HasKey(p => p.PartyId);
+            builder.Property(p => p.PartyId).ValueGeneratedNever();
+
+            builder.Property(p => p.FirstName).IsRequired();
+            builder.Property(p => p.LastName).IsRequired();
+            builder.Property(p => p.DateOfBirth);
+
+            // ContactInfo (owned value object)
+            builder.OwnsOne(p => p.ContactInfo, ci =>
+            {
+               ci.Property(c => c.Email)
+                  .IsRequired();
+
+                ci.Property(c => c.Phone)
+                  .IsRequired();
+
+                // Address (owned inside ContactInfo)
+                ci.OwnsOne(c => c.Address, addr =>
+                {
+                    addr.Property(a => a.Line1).IsRequired();
+                    addr.Property(a => a.Line2);
+                    addr.Property(a => a.City).IsRequired();
+                    addr.Property(a => a.Country).IsRequired();
+                });
+            });
+        }
     }
 }

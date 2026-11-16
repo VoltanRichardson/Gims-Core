@@ -1,0 +1,131 @@
+﻿@using Gims.Contracts.Policy
+
+@if (Summary is null)
+{
+    <div class="policy-header loading">
+        Loading policy...
+    </div>
+}
+else
+{
+    <div class="policy-header">
+
+        <!-- Row 1 : Identity -->
+        <div class="header-row identity-row">
+
+            <div class="identity">
+                <div class="policy-number">
+                    <label>Policy No: </label>
+                    @Summary.PolicyNumber
+                </div>
+
+                <div class="policy-holder">
+                    <label>Policy Holder:  </label>
+                    @Summary.PolicyHolderName
+                </div>
+
+                <div class="policy-holder">
+                    <label>Customer:  </label>
+                    @Summary.CustomerName
+                </div>
+
+            </div>
+
+            <div class="header-row contact-row">
+
+                <div class="header-item">
+                    <label>Contact:   </label>
+                    <span>@Summary?.ContactName</span>
+                </div>
+
+                <div class="header-item">
+                    <label>Email:     </label>
+                    <span>@Summary?.ContactEmail</span>
+                </div>
+
+                <div class="header-item">
+                    <label>Phone:     </label>
+                    <span>@Summary?.ContactPhone</span>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Row 2 : Product Definition -->
+        <div class="header-row product-row">
+
+            <div class="header-item">
+                <label>Product</label>
+                <span>@Summary.ProductLine</span>
+            </div>
+
+            <div class="header-item">
+                <label>Class</label>
+                <span>@Summary.PolicyClass</span>
+            </div>
+
+            <div class="header-item">
+                <label>Type</label>
+                <span>@Summary.PolicyType</span>
+            </div>
+
+            <div class="header-item">
+                <label>Term</label>
+                <span>@Summary.Term</span>
+            </div>
+
+        </div>
+
+        <!-- Row 3 : Lifecycle -->
+        <div class="header-row lifecycle-row">
+
+            <div class="header-item">
+                <label>Effective</label>
+                <span>@FormatDate(Summary.EffectiveDate)</span>
+            </div>
+
+            <div class="header-item">
+                <label>Expiry</label>
+                <span>@FormatDate(Summary.ExpiryDate)</span>
+            </div>
+
+            <div class="header-item">
+                <label>Version</label>
+                <span>@Summary.CurrentVersion</span>
+            </div>
+
+            <div class="header-item status-item">
+                <label>Status</label>
+                <span class="@GetStatusClass()">
+                    @Summary.Status
+                </span>
+            </div>
+
+        </div>
+
+    </div>
+}
+
+@code {
+
+    [Parameter]
+    public PolicySummaryDto? Summary { get; set; }
+
+    private string FormatDate(DateTime? value)
+    {
+        return value?.ToString("dd MMM yyyy") ?? "-";
+    }
+
+    private string GetStatusClass()
+    {
+        return Summary?.Status?.ToLower() switch
+        {
+            "active" => "status-badge status-active",
+            "draft" => "status-badge status-draft",
+            "cancelled" => "status-badge status-cancelled",
+            "expired" => "status-badge status-expired",
+            _ => "status-badge"
+        };
+    }
+}

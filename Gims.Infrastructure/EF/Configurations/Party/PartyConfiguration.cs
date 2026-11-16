@@ -22,7 +22,6 @@ namespace Gims.Infrastructure.EF.Configurations.Party
                 a.Property(x => x.Line2).HasColumnName("AddressLine2");
                 a.Property(x => x.City).HasColumnName("City");
                 a.Property(x => x.Country).HasColumnName("Country");
-                a.Property(x => x.PostalCode).HasColumnName("PostalCode");
             });
 
             // Identifiers (owned collection)

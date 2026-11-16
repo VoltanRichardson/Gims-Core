@@ -42,22 +42,22 @@
         </div>
     </header>
 
+
     <!-- TABS BAR -->
-    <div class="workspace-tabs">
-        <WorkspaceTabs />
-    </div>
-
+      <WorkspaceTabs />
+    
     <!-- WORKSPACE -->
+ 
     <main class="portal-body">
-        @ChildContent
+          @ChildContent  
     </main>
-
+    
     <!-- FOOTER -->
-    <div class="portal-footer">
-        © @DateTime.Now.Year GIMS Platform
-    </div>
-
-</div>
+    <footer class="portal-header">
+        <div class="portal-left">© 2026 VoltsWare</div>
+        <div class="portal-right">General Insurance Management System</div>
+    </footer>
+ </div>
 
 @code {
 
@@ -96,16 +96,16 @@
         CurrentTheme = e.Value?.ToString() ?? "theme-light";
     }
 
-    // private void OpenModuleFromDropdown(ChangeEventArgs e)
-    // {
-    //     var code = e.Value?.ToString();
+    private void OpenModuleFromDropdown(ChangeEventArgs e)
+    {
+        var code = e.Value?.ToString();
 
-    //     if (!string.IsNullOrWhiteSpace(code))
-    //     {
-    //         Workspace.OpenModule(code);
-    //          SelectedModule = null;
-    //     }
-    // }
+        if (!string.IsNullOrWhiteSpace(code))
+        {
+            Workspace.OpenModule(code);
+             SelectedModule = null;
+        }
+    }
 
     void Logout()
     {

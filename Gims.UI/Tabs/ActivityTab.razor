@@ -1,21 +1,21 @@
-﻿@using Gims.App.AppState
+﻿@namespace Gims.UI.Tabs
+@using Gims.UI
+@inject UiSessionState Session
 
-@inject AppState AppState
+<h3>Activity</h3>
 
-<div class="activity-tab">
-    <h3>Recent Activity</h3>
-
-    @if (AppState.RecentActivity.Count == 0)
-    {
-        <p>No activity yet.</p>
-    }
-    else
-    {
-        <ul>
-            @foreach (var item in AppState.RecentActivity)
-            {
-                <li>@item</li>
-            }
-        </ul>
-    }
-</div>
+@if (Session.RecentActivity.Any())
+{
+    <ul>
+        @foreach (var item in Session.RecentActivity)
+        {
+            <li>@item</li>
+        }
+    </ul>
+}
+else
+{
+    <div class="empty-state">
+        No recent activity.
+    </div>
+}

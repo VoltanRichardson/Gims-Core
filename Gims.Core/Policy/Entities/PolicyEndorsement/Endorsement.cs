@@ -1,48 +1,66 @@
-﻿using Gims.Core.Policy.Entities.Risk;
-using Gims.Core.Reinsurance;
-using Gims.Core.Policy.Enums;
+﻿using Gims.Core.Policy.Enums;
 
 namespace Gims.Core.Policy.Entities.PolicyEndorsement;
 
 public sealed class Endorsement
 {
-    public Guid Id { get; } = Guid.NewGuid();
+    public Guid Id { get; private set; } = Guid.NewGuid();
 
-    public EndorsementCategory Category { get; }
-    public DateOnly RequestedEffectiveDate { get; }
-
-    public string Reason { get; }
-
-    public EndorsementState State { get; private set; } = EndorsementState.Draft;
-
-    // -----------------------------------
-    // Risk input (editable in Draft)
-    // -----------------------------------
-    private readonly List<PolicyRisk> _risks = new();
-    public IReadOnlyList<PolicyRisk> Risks => _risks;
+    public EndorsementCategory Category { get; private set; }
+    public EndorsementType Type { get; private set; }
+    public EndorsementStatus Status { get; private set; } = EndorsementStatus.Draft;
+    public bool IsApproved => Status == EndorsementStatus.Approved;
+    public bool IsEffective => Status == EndorsementStatus.Effective;
+    public DateTime RequestedEffectiveDate { get; private set; }
+    public string Reason { get; private set; }
 
     // -----------------------------------
-    // Treaty selection (applied at endorsement)
+    // Treaty selection
     // -----------------------------------
     public Guid? SelectedTreatyId { get; private set; }
     public Guid? SelectedTreatyVersionId { get; private set; }
 
     // -----------------------------------
-    // Risk grouping (financial pooling)
+    // Risk grouping
     // -----------------------------------
     public string? RiskGroup { get; private set; }
+
+    // -----------------------------------
+    // Risk items
+    // -----------------------------------
+    private readonly List<Risk.RiskItem> _risks = new();
+    public IReadOnlyList<Risk.RiskItem> Risks => _risks;
+    public void SetRisks(IEnumerable<Risk.RiskItem> risks)
+    {
+        EnsureDraft();
+        _risks.Clear();
+        _risks.AddRange(risks);
+    }
+
+    // -----------------------------------
+    // Risk grouping (financial pooling)
+    // -----------------------------------
+
     public bool IsPending =>
-    State == EndorsementState.Draft ||
-    State == EndorsementState.Approved;
+        Status == EndorsementStatus.Draft ||
+        Status == EndorsementStatus.Approved;
 
-    private Endorsement() { } // EF Core
+    // -----------------------------------
+    // EF Core constructor
+    // -----------------------------------
+    private Endorsement() { }
 
+    // -----------------------------------
+    // Domain constructor (downstream expects 4 parameters)
+    // -----------------------------------
     public Endorsement(
         EndorsementCategory category,
-        DateOnly requestedEffectiveDate,
+        EndorsementType type,
+        DateTime requestedEffectiveDate,
         string reason)
     {
         Category = category;
+        Type = type;
         RequestedEffectiveDate = requestedEffectiveDate;
         Reason = reason ?? throw new ArgumentNullException(nameof(reason));
     }
@@ -50,7 +68,7 @@ public sealed class Endorsement
     // -----------------------------------
     // Risk management
     // -----------------------------------
-    public void AddRisk(PolicyRisk risk)
+    public void AddRisk(Risk.RiskItem risk)
     {
         EnsureDraft();
 
@@ -94,18 +112,18 @@ public sealed class Endorsement
     // -----------------------------------
     public void Approve()
     {
-        if (State != EndorsementState.Draft)
+        if (Status != EndorsementStatus.Draft)
             throw new InvalidOperationException("Only draft endorsements can be approved.");
 
-        State = EndorsementState.Approved;
+        Status = EndorsementStatus.Approved;
     }
 
     public void MakeEffective()
     {
-        if (State != EndorsementState.Approved)
+        if (Status != EndorsementStatus.Approved)
             throw new InvalidOperationException("Only approved endorsements can be made effective.");
 
-        State = EndorsementState.Effective;
+        Status = EndorsementStatus.Effective;
     }
 
     // -----------------------------------
@@ -113,7 +131,7 @@ public sealed class Endorsement
     // -----------------------------------
     private void EnsureDraft()
     {
-        if (State != EndorsementState.Draft)
+        if (Status != EndorsementStatus.Draft)
             throw new InvalidOperationException("Changes are only allowed in Draft state.");
     }
 }

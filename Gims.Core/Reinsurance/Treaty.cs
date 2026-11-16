@@ -8,7 +8,6 @@ public class Treaty
 
     public string TreatyNumber { get; private set; }
     public string Name { get; private set; }
-
     public TreatyType Type { get; private set; }
 
     // Capacity and retention depend on treaty type

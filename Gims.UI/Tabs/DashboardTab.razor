@@ -1,9 +1,8 @@
-﻿@using Gims.App.AppState
-
-@inject AppState AppState
-
+﻿@using Gims.UI.Workspace
+@inject ActivityState ActivityState
+@inject UiSessionState Session
 
 <h2>Dashboard</h2>
-<p>Welcome back, @AppState.CurrentUser?.Username</p>
+@* <p>Welcome back, @AppState.CurrentUser?.UserName</p> *@
 
 <!-- Quick links, metrics, shortcuts, etc. -->

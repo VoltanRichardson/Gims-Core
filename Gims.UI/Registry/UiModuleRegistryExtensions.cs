@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Components;
+﻿using Gims.SysMan;
+using Microsoft.AspNetCore.Components;
 
 namespace Gims.UI.Registry;
 

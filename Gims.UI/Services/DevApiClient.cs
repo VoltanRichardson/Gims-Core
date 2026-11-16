@@ -1,4 +1,6 @@
-﻿using Gims.App.SysMan.Dto;
+﻿//using Gims.App.SysMan.Dto;
+using Gims.Contracts;
+using Gims.Contracts.SysMan.Dto;
 using System.Net.Http.Json;
 using static System.Net.WebRequestMethods;
 

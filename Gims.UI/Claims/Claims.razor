@@ -1,12 +1,13 @@
 ﻿@using Gims.Contracts.Claims.Dtos
 @using Gims.UI.Claims.Components
+@using System.Net.Http.Json;
 @using Gims.UI.Workspace
 @using Microsoft.AspNetCore.Components.Web
 
 @inject HttpClient Http
 @inject WorkspaceController Workspace
 
-<div class="module-shell">
+<div class="module-shell"> 
 
     <!-- ✅ SIDEBAR -->
     <aside class="module-sidebar">

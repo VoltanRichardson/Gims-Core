@@ -1,12 +1,11 @@
-﻿using Gims.Contracts.Claims.Requests;
-using Gims.Contracts.Claims.Dtos;
-using Gims.Infrastructure.EF;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using Gims.Core.Claims.Enums;
-using Gims.App.Claims.Handlers;
+﻿using Gims.App.Claims.Handlers;
 using Gims.App.Claims.Commands;
-
+using Gims.Core.Claims.Enums;
+using Microsoft.AspNetCore.Mvc;
+using Gims.Infrastructure.EF;
+using Microsoft.EntityFrameworkCore;
+using Gims.Contracts.Claims.Dtos;
+using Gims.Contracts.Claims.Requests;
 namespace Gims.Api.Controllers.Claims;
 
 [ApiController]
@@ -151,13 +150,13 @@ public sealed class ClaimsController : ControllerBase
 
         if (lossDateFromUtc.HasValue)
         {
-            var from = DateOnly.FromDateTime(lossDateFromUtc.Value);
+            var from = lossDateFromUtc.Value;
             query = query.Where(x => x.LossDate >= from);
         }
 
         if (lossDateToUtc.HasValue)
         {
-            var to = DateOnly.FromDateTime(lossDateToUtc.Value);
+            var to = lossDateToUtc.Value;
             query = query.Where(x => x.LossDate <= to);
         }
 
@@ -240,47 +239,3 @@ public sealed class ClaimsController : ControllerBase
     }
 }
 
-// Request DTOs
-public sealed record AssessClaimRequest(Guid AllocationSnapshotId, string AssessmentNotes, string CoverageInterpretationNotes, string Actor);
-public sealed record AcceptClaimRequest(string Actor);
-public sealed record DenyClaimRequest(string DenialReason, string Actor);
-public sealed record CloseClaimRequest(string Actor);
-
-// Response DTO
-public sealed class ClaimViewDto
-{
-    public Guid Id { get; set; }
-    public string PolicyNumber { get; set; } = string.Empty;
-    public string Status { get; set; } = string.Empty;
-    public DateOnly LossDate { get; set; }
-    public string IncidentTypeCode { get; set; } = string.Empty;
-    public string Description { get; set; } = string.Empty;
-
-    public Guid? AllocationSnapshotId { get; set; }
-    public string? AssessedBy { get; set; }
-    public DateTime? AssessedAtUtc { get; set; }
-    public string? DenialReason { get; set; }
-}
-
-public sealed class ClaimsListQuery
-{
-    // Filtering
-    public string? Status { get; set; }
-    public string? PolicyNumber { get; set; }
-    public string? IncidentTypeCode { get; set; }
-
-    // Date filters (use DateTime in query string; we convert to DateOnly for LossDate)
-    public DateTime? LossDateFromUtc { get; set; }
-    public DateTime? LossDateToUtc { get; set; }
-
-    public DateTime? ReportedFromUtc { get; set; }
-    public DateTime? ReportedToUtc { get; set; }
-
-    // Sorting
-    public string? SortBy { get; set; }     // reported | loss | policy | status
-    public string? SortDir { get; set; }    // asc | desc
-
-    // Pagination
-    public int Page { get; set; } = 1;
-    public int PageSize { get; set; } = 25;
-}

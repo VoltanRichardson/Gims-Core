@@ -8,7 +8,7 @@ public sealed class Claim
     public Guid PolicyVersionId { get; private set; }
     public string PolicyNumber { get; private set; } = string.Empty;
 
-    public DateOnly LossDate { get; private set; }
+    public DateTime LossDate { get; private set; }
     public DateTime ReportedAtUtc { get; private set; }
 
     public string IncidentTypeCode { get; private set; } = string.Empty;
@@ -30,7 +30,7 @@ public sealed class Claim
     public Claim(
         Guid policyVersionId,
         string policyNumber,
-        DateOnly lossDate,
+        DateTime lossDate,
         string incidentTypeCode,
         string description)
     {

@@ -3,23 +3,29 @@
 
 @inject WorkspaceController Workspace
 
-<div class="policy-module">
 
-    @if (!HasPolicySelected)
-    {
-        <!-- ✅ LANDING PAGE -->
+<div class="module-shell">
+
+    <div class="module-pane-left">
         <PolicyLanding />
-    }
-    else
-    {
-        <!-- ✅ SHELL VIEW -->
-        <PolicyModuleShell />
-    }
+    </div>
 
-    @* <button class="cb-btn" @onclick="TestButton">Policy Module</button> *@
+    <div class="module-pane-right">
+        @if (HasPolicySelected)
+        {
+            <PolicyShell />
+        }
+        else
+        {
+            <div class="module-empty">
+                <strong>Select or create a policy</strong>
+            </div>
+        }
+    </div>
+
+</div> 
 
 
-</div>
 
 @code {
     protected override void OnInitialized()

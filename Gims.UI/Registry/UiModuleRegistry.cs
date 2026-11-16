@@ -1,6 +1,10 @@
-﻿namespace Gims.UI.Registry;
+﻿using Gims.UI.Registry;
+using System.Collections.Generic;
+using System.Linq;
 
-public class UiModuleRegistry
+namespace Gims.SysMan;
+
+public class UiModuleRegistry : IModuleRegistry
 {
     private readonly List<UiModule> _modules = new();
 
@@ -11,6 +15,15 @@ public class UiModuleRegistry
         _modules.Add(module);
     }
 
-    public UiModule? GetByCode(string code) =>
-        _modules.FirstOrDefault(m => m.Code == code);
+    // ✅ REQUIRED by interface
+    public IEnumerable<UiModule> GetAllModules()
+    {
+        return _modules.OrderBy(m => m.Order);
+    }
+
+    // ✅ REQUIRED by interface
+    public UiModule? GetModule(string code)
+    {
+        return _modules.FirstOrDefault(m => m.Code == code);
+    }
 }

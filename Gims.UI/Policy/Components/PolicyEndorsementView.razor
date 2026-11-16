@@ -1,0 +1,58 @@
+﻿@using Gims.Contracts.Policy
+@using Gims.UI.Policy.Services
+@inject PolicyQueryService PolicyQueryService
+
+<h3>
+    Risks for PolicyId: @Summary?.PolicyId
+</h3>
+<h3>Endorsements</h3>
+
+@if (!Endorsements.Any())
+{
+    <p>No endorsements found.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Category</th>
+                <th>Type</th>
+                <th>Status</th>
+                <th>Effective Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var e in Endorsements)
+            {
+                <tr>
+                    <td>@e.Category</td>
+                    <td>@e.Type</td>
+                    <td>@e.Status</td>
+                    <td>@e.EffectiveDate.ToString("dd MMM yyyy")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+@if (FocusRiskId is not null)
+{
+    <div>Focused Risk: @FocusRiskId</div>
+}
+
+@code {
+    [Parameter] public PolicySummaryDto? Summary { get; set; }
+    [Parameter] public Guid? FocusRiskId { get; set; }
+    private List<PolicyEndorsementDto> Endorsements = new();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Summary?.PolicyId != null)
+        {
+            Endorsements =
+                await PolicyQueryService
+                    .GetPolicyEndorsementsAsync(Summary.PolicyId);
+        }
+    }
+}
+

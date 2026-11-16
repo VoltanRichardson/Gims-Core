@@ -7,8 +7,8 @@
 
 /* SIDEBAR */
 .module-sidebar {
-    width: 240px;
-    background: #f8f9fa;
+    width: 400px;
+/*    background: #ffffff;*/
     border-right: 1px solid #ddd;
     padding: 0.75rem;
     overflow-y: auto;
@@ -33,6 +33,6 @@
 /* CONTENT AREA */
 .module-content {
     flex: 1;
-    overflow-y: auto;
+    overflow: hidden;
     padding: 1rem;
 }

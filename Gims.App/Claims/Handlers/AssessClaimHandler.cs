@@ -1,76 +1,47 @@
 ﻿using Gims.App.Claims.Commands;
+using Gims.App.Claims.Interfaces;
 using Gims.Core.Claims.Entities;
-using Gims.Infrastructure.EF;
-using Microsoft.EntityFrameworkCore;
 
 namespace Gims.App.Claims.Handlers;
 
 public sealed class AssessClaimHandler
 {
-    private readonly GimsDbContext _db;
+    private readonly IClaimRepository _repo;
 
-    public AssessClaimHandler(GimsDbContext db)
+    public AssessClaimHandler(IClaimRepository repo)
     {
-        _db = db;
+        _repo = repo;
     }
 
-    public async Task Handle(AssessClaimCommand cmd, CancellationToken ct = default)
+    public async Task Handle(AssessClaimCommand cmd, CancellationToken ct)
     {
-        // ----------------------------
-        // 1) Validation (input hygiene)
-        // ----------------------------
-        if (cmd.ClaimId == Guid.Empty)
-            throw new ArgumentException("ClaimId is required.", nameof(cmd.ClaimId));
+        var claim = await _repo.GetById(cmd.ClaimId, ct);
 
-        if (cmd.AllocationSnapshotId == Guid.Empty)
-            throw new ArgumentException("AllocationSnapshotId is required.", nameof(cmd.AllocationSnapshotId));
-
-        if (string.IsNullOrWhiteSpace(cmd.AssessmentNotes))
-            throw new ArgumentException("AssessmentNotes is required.", nameof(cmd.AssessmentNotes));
-
-        if (string.IsNullOrWhiteSpace(cmd.Actor))
-            throw new ArgumentException("Actor is required.", nameof(cmd.Actor));
-
-        // ----------------------------
-        // 2) Load claim
-        // ----------------------------
-        var claim = await _db.Claims.FirstOrDefaultAsync(x => x.Id == cmd.ClaimId, ct);
         if (claim is null)
-            throw new InvalidOperationException($"Claim {cmd.ClaimId} not found.");
+            throw new InvalidOperationException();
 
-
-        // ----------------------------
-        // 3) Domain operation (guards inside entity)
-        // Registered -> Assessed + snapshot binding happens here
-        // ----------------------------
-
-
-        // ✅ Capture BEFORE change
+        var now = DateTime.UtcNow;
         var fromStatus = claim.Status;
 
+        // ✅ DOMAIN BEHAVIOR
         claim.Assess(
             allocationSnapshotId: cmd.AllocationSnapshotId,
             assessmentNotes: cmd.AssessmentNotes,
             coverageInterpretationNotes: cmd.CoverageInterpretationNotes,
             actor: cmd.Actor,
-            assessedAtUtc: DateTime.UtcNow
+            assessedAtUtc: now
         );
 
-        // ----------------------------
-        // 3.1) Audit trail
-        // ----------------------------
-        _db.ClaimHistories.Add(new ClaimHistory(
+        // ✅ SIDE EFFECT (AUDIT)
+        _repo.AddHistory(new ClaimHistory(
             claim.Id,
-            fromStatus,          // BEFORE
-            claim.Status,        // AFTER
+            fromStatus,
+            claim.Status,
             cmd.Actor,
-            DateTime.UtcNow,
+            now,
             "Claim assessed"
         ));
 
-        // ----------------------------
-        // 4) Save
-        // ----------------------------
-        await _db.SaveChangesAsync(ct);
+        await _repo.SaveChanges(ct);
     }
 }

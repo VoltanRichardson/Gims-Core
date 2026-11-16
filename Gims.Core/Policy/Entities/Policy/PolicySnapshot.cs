@@ -1,25 +1,23 @@
-﻿using Gims.Core.Policy.Entities.Risk;
-using Gims.Core.Policy.Finance;
+﻿using Gims.Core.Policy.Finance;
 using Gims.Core.Reinsurance;
 
 namespace Gims.Core.Policy.Entities.Policy;
 
 public sealed class PolicySnapshot
 {
-    public IReadOnlyList<PolicyRisk> Risks { get; }
-    public TreatyVersion Treaty { get; }
-    public Allocation Allocation { get; }
-    public FinancialState FinancialState { get; }
+    public TreatyVersion? TreatyVersion { get; private set; }
+    public Allocation? Allocation { get; private set; }
+    public FinancialState FinancialState { get; private set; }
+
+    private PolicySnapshot() { } // EF
 
     public PolicySnapshot(
-        IReadOnlyList<PolicyRisk> risks,
-        TreatyVersion treaty,
-        Allocation allocation,
+        TreatyVersion? treatyVersion,
+        Allocation? allocation,
         FinancialState financialState)
     {
-        Risks = risks ?? throw new ArgumentNullException(nameof(risks));
-        Treaty = treaty ?? throw new ArgumentNullException(nameof(treaty));
-        Allocation = allocation ?? throw new ArgumentNullException(nameof(allocation));
+        TreatyVersion = treatyVersion;
+        Allocation = allocation;
         FinancialState = financialState;
     }
 }

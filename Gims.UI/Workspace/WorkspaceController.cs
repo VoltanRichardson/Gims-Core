@@ -1,4 +1,5 @@
-﻿using Gims.UI.Registry;
+﻿using Gims.SysMan;
+using Gims.UI.Registry;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
 using static Gims.UI.Workspace.WorkspaceShell;
@@ -10,6 +11,7 @@ public class WorkspaceController
     private readonly IJSRuntime _js; 
     private readonly UiModuleRegistry _registry;
     private readonly UiSessionState _uiState;
+    private readonly IModuleVisibilityService _visibility;
 
     public Guid InstanceId { get; } = Guid.NewGuid();
 
@@ -27,7 +29,7 @@ public class WorkspaceController
                         .Concat(OpenBusinessModules.OrderBy(m => m.Order));
 
     public IEnumerable<UiModule> AvailableModules =>
-        _registry.Modules
+        _visibility.GetVisibleModules()
                  .Where(m => !m.IsPermanent)
                  .OrderBy(m => m.Order);
     // ✅ Always initialized so CurrentParameters can never throw
@@ -122,16 +124,14 @@ public class WorkspaceController
     }
 
     public WorkspaceController(
-    UiModuleRegistry registry,
+    IModuleVisibilityService visibility,
     UiSessionState uiState)
     {
-        _registry = registry;
+        _visibility = visibility;
         _uiState = uiState;
 
         PermanentModules = new();
         OpenBusinessModules = new();
-
-        //Console.WriteLine($">>> WorkspaceController CTOR - InstanceId: {InstanceId}");
     }
 
     // ------------------------------------------------------------
@@ -140,21 +140,23 @@ public class WorkspaceController
 
     public void Initialize()
     {
-        //.WriteLine($">>> WorkspaceController.Initialize - InstanceId: {InstanceId}");
+       Console.WriteLine($">>> WorkspaceController.Initialize - InstanceId: {InstanceId}");
 
-        var permanent = _registry.Modules
+        var modules = _visibility.GetVisibleModules();
+
+        var permanent = modules
             .Where(m => m.IsPermanent)
             .OrderBy(m => m.Order)
             .ToList();
 
         PermanentModules.Clear();
         PermanentModules.AddRange(permanent);
-
+        OpenBusinessModules.Clear();
         //Console.WriteLine($">>> WorkspaceController.Initialize - PermanentModules: {PermanentModules.Count}");
 
         // ✅ NEW: restore business tabs + active module from UiSessionState
         //RestoreWorkspaceState();
-      //  RestoreFromState();
+        //  RestoreFromState();
         //Console.WriteLine($">>> WorkspaceController.Initialize - CurrentModule: {CurrentModule?.Code}");
 
         Notify();
@@ -197,7 +199,10 @@ public class WorkspaceController
         PersistWorkspaceState();
         //Console.WriteLine($">>> WorkspaceController.OpenModule - code: {code}, InstanceId: {InstanceId}");
 
-        var mod = _registry.Modules.FirstOrDefault(m => m.Code == code);
+
+        var mod = _visibility
+               .GetVisibleModules()
+               .FirstOrDefault(m => m.Code == code);
         if (mod is null)
         {
             Console.WriteLine($">>> WorkspaceController.OpenModule - module NOT FOUND: {code}");

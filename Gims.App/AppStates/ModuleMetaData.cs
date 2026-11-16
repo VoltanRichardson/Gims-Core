@@ -1,5 +1,4 @@
 ﻿using Gims.Contracts.Dto;
-using Gims.Core.SysMan.Entities;
 
 namespace Gims.App.AppState;
 

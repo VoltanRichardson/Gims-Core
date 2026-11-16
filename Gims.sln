@@ -1,4 +1,3 @@
-﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 18
 VisualStudioVersion = 18.4.11605.240
@@ -24,6 +23,39 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gims.Api", "Gims.Api\Gims.Api.csproj", "{A1A05280-3103-4399-8BCA-D9BE4D8F53A0}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gims.UI", "Gims.UI\Gims.UI.csproj", "{513FDBD4-F172-4C59-A6F2-A7A1D705D404}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gims.Host", "Gims.Host\Gims.Host.csproj", "{95C9E590-9F6F-4AC6-9F85-FC07F8116507}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "docs", "docs", "{6D2B8FA3-B7A3-471D-AA4E-50E21FD4AB44}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "architecture(Volume 1 & 2)", "architecture(Volume 1 & 2)", "{DB98DA26-6DA8-4CA2-852C-95BBA790A81E}"
+	ProjectSection(SolutionItems) = preProject
+		CorePrinciple.md = CorePrinciple.md
+		SysManModel.md = SysManModel.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "domain(Volume 3)", "domain(Volume 3)", "{7AD57204-68FB-4C3F-8E92-250392713A6B}"
+	ProjectSection(SolutionItems) = preProject
+		FancialModel.md = FancialModel.md
+		PolicyCore.md = PolicyCore.md
+		RiskModel.txt = RiskModel.txt
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "mapping(Volume 4)", "mapping(Volume 4)", "{A8DC1094-A3A0-450A-AAB8-DAA1F9848473}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "workflow(Volume 5)", "workflow(Volume 5)", "{5AB968FD-8D24-4A84-BD16-CA6AACD3A24F}"
+	ProjectSection(SolutionItems) = preProject
+		PolicyWorkflow.md = PolicyWorkflow.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "data(Volume 6)", "data(Volume 6)", "{457D9AE1-8E4A-41E6-B692-D21AE0BE603A}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "products(Core vs Pro)", "products(Core vs Pro)", "{389B5504-9DA3-440B-B8FF-1E14AE9C2985}"
+	ProjectSection(SolutionItems) = preProject
+		Editions.md = Editions.md
+	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gims.Tests", "Gims.Tests\Gims.Tests.csproj", "{C8BB54B0-56DA-4905-832B-2EE2CCC694B2}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -55,9 +87,26 @@ Global
 		{513FDBD4-F172-4C59-A6F2-A7A1D705D404}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{513FDBD4-F172-4C59-A6F2-A7A1D705D404}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{513FDBD4-F172-4C59-A6F2-A7A1D705D404}.Release|Any CPU.Build.0 = Release|Any CPU
+		{95C9E590-9F6F-4AC6-9F85-FC07F8116507}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{95C9E590-9F6F-4AC6-9F85-FC07F8116507}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{95C9E590-9F6F-4AC6-9F85-FC07F8116507}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{95C9E590-9F6F-4AC6-9F85-FC07F8116507}.Release|Any CPU.Build.0 = Release|Any CPU
+		{C8BB54B0-56DA-4905-832B-2EE2CCC694B2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{C8BB54B0-56DA-4905-832B-2EE2CCC694B2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{C8BB54B0-56DA-4905-832B-2EE2CCC694B2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{C8BB54B0-56DA-4905-832B-2EE2CCC694B2}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{6D2B8FA3-B7A3-471D-AA4E-50E21FD4AB44} = {8EC462FD-D22E-90A8-E5CE-7E832BA40C5D}
+		{DB98DA26-6DA8-4CA2-852C-95BBA790A81E} = {6D2B8FA3-B7A3-471D-AA4E-50E21FD4AB44}
+		{7AD57204-68FB-4C3F-8E92-250392713A6B} = {6D2B8FA3-B7A3-471D-AA4E-50E21FD4AB44}
+		{A8DC1094-A3A0-450A-AAB8-DAA1F9848473} = {6D2B8FA3-B7A3-471D-AA4E-50E21FD4AB44}
+		{5AB968FD-8D24-4A84-BD16-CA6AACD3A24F} = {6D2B8FA3-B7A3-471D-AA4E-50E21FD4AB44}
+		{457D9AE1-8E4A-41E6-B692-D21AE0BE603A} = {6D2B8FA3-B7A3-471D-AA4E-50E21FD4AB44}
+		{389B5504-9DA3-440B-B8FF-1E14AE9C2985} = {6D2B8FA3-B7A3-471D-AA4E-50E21FD4AB44}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {54D241C6-8AC5-444F-8BDB-7BE2FBD083EA}

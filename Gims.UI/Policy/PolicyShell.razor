@@ -1,0 +1,528 @@
+﻿
+@using Gims.UI.Policy.Components
+@using Gims.UI.Policy.Services
+@using Gims.UI.Workspace
+@using Gims.Contracts.Policy
+@using Microsoft.AspNetCore.Components.Web
+@using Gims.UI.Services
+
+@inject WorkspaceController Workspace
+@inject HttpClient Http
+@inject PolicyQueryService PolicyQueryService
+@inject PolicyCommandService PolicyCommandService
+
+<div class=" policy-shell" >
+
+    <!-- ✅ HEADER -->
+  
+    <PolicyHeader Summary="@Summary" />
+
+    @* <PolicyCommandBar PolicyId="@Summary?.PolicyId" /> *@
+
+  
+        <!-- ✅ COMMAND BAR -->
+
+     <div class="module-commandbar">
+        <div class="policy-header-left">
+             <button class="cb-btn" @onclick="NewEndorsement">
+                + Endorsement
+            </button>
+             <button class="cb-btn" @onclick="Refresh">
+                Refresh
+            </button>
+        </div>
+    
+        @if (Summary?.LatestEndorsementStatus == "Draft")
+        {
+            <button class="cb-btn primary" @onclick="Approve">
+                Approve
+            </button>
+        }
+        else if (Summary?.LatestEndorsementStatus == "Approved")
+        {
+            <button class="cb-btn primary" @onclick="MakeEffective">
+                Make Effective
+            </button>
+        }
+        else
+        {
+            <span class="cb-hint">Viewing Policy</span>
+        }
+        <div class="policy-header-right">
+            <button class="cb-btn" @onclick="BackToLanding">
+                ← Back
+            </button>
+        </div>
+    </div> 
+     
+
+    <!-- ✅ TABS -->
+
+    <div class="">
+
+        <button class="tab @(ActiveTab == "summary" ? "active" : "")"
+                @onclick='() => SetTab("summary")'>
+            Summary
+        </button>
+
+        <button class="tab @(ActiveTab == "endorsements" ? "active" : "")"
+                @onclick='() => SetTab("endorsements")'>
+            Endorsements
+        </button>
+
+        <button class="tab @(ActiveTab == "risks" ? "active" : "")"
+                @onclick='() => SetTab("risks")'>
+            Risks
+        </button>
+
+        <button class="tab @(ActiveTab == "billing" ? "active" : "")"
+                @onclick='() => SetTab("billing")'>
+            Billing
+        </button>
+
+        <button class="tab @(ActiveTab == "documents" ? "active" : "")"
+                @onclick='() => SetTab("documents")'>
+            Documents
+        </button>
+    </div>
+
+    <!-- ✅ CONTENT -->
+
+    <div class="policy-content">
+
+        @if (IsLoading)
+        {
+            <div class="policy-loading">
+                Loading policy context...
+            </div>
+        }
+        else
+        {
+            @switch (ActiveTab)
+            {
+                case "summary":
+                    <PolicySummary Summary="@Summary"
+                                   OnNavigateTab="HandleSummaryNavigation" />
+                    break;
+
+                case "endorsements":
+                    <PolicyEndorsementView Summary="@Summary" />
+                    break;
+
+                case "risks":
+                    <PolicyRiskView Summary="@Summary" />
+                    break;
+
+                case "billing":
+                    <PolicyBillingView Summary="@Summary" />
+                    break;
+
+                case "documents":
+                    <PolicyDocumentsView Summary="@Summary" />
+                    break;
+
+                default:
+                    <PolicySummary Summary="@Summary" />
+                    break;
+            }
+        
+        } 
+
+    </div>
+
+</div>
+
+@code {
+    // =========================================================
+    // STEP 1 — TRACK CONTEXT
+    // =========================================================
+    private Guid? _currentPolicyId;
+    private Guid? _currentCustomerId;
+    private Guid? _focusRiskId;
+
+    private bool IsLoading;
+
+    // =========================================================
+    // WORKSPACE-DRIVEN CONTEXT
+    // =========================================================
+   
+    [Parameter] public PolicySummaryDto? Summary { get; set; }
+
+    private string PolicyNumber =>
+        Get<string?>("PolicyNumber") ?? "(Unknown Policy)";
+
+    private string CustomerName =>
+        Get<string?>("CustomerName") ?? "(Unknown Customer)";
+
+    private string? EndorsementStatus => Summary?.LatestEndorsementStatus;
+
+    // =========================================================
+    // TAB STATE — PRESERVED ACROSS CONTEXT CHANGES
+    // =========================================================
+    private string _activeTab = "summary";
+
+    private string ActiveTab => _activeTab;
+
+    // =========================================================
+    // TEMP STATE (replace later with real API/capability data)
+    // =========================================================
+    protected override void OnInitialized()
+    {
+        Console.WriteLine("PolicyId = " +
+    (Workspace.CurrentParameters.TryGetValue("PolicyId", out var v) ? v : "NULL"));
+
+        Workspace.OnChange += HandleWorkspaceChanged;
+    }
+
+    // =========================================================
+    // STEP 2 — REACT TO CONTEXT CHANGES
+    // =========================================================
+  
+    protected override async Task OnParametersSetAsync()
+    {
+        var newPolicyId = Get<Guid?>("PolicyId");
+
+        if (newPolicyId != _currentPolicyId)
+        {
+            _currentPolicyId = newPolicyId;
+
+            await LoadPolicyContext();   // ✅ async now
+        }
+
+        var requestedTab = Get<string?>("Tab");
+
+        if (!string.IsNullOrWhiteSpace(requestedTab))
+        {
+            _activeTab = requestedTab;
+        }
+    }
+
+    private void HandleWorkspaceChanged()
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    // =========================================================
+    // STEP 3 — LOAD CONTEXT WITHOUT RESETTING TAB
+    // =========================================================
+    private async Task LoadPolicyContext()
+    {
+        if (_currentPolicyId == null)
+            return;
+
+        IsLoading = true;
+
+        try
+        {
+            Console.WriteLine($"Loading summary for {_currentPolicyId}");
+
+            Summary = await PolicyQueryService.GetPolicySummaryAsync(_currentPolicyId.Value);
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    private void HighlightRisk()
+    {
+        if (_focusRiskId is null)
+            return;
+
+        Console.WriteLine($"[PolicyShell] Focus risk = {_focusRiskId}");
+
+        // Later:
+        // - tell PolicyRisksView to highlight the row/card
+        // - scroll into view if needed
+    }
+
+    // =========================================================
+    // TAB CONTROL
+    // =========================================================
+   
+    private void SetTab(string tab)
+    {
+        Console.WriteLine($"SET TAB → {tab}");
+
+        _activeTab = tab;
+
+        // ✅ Start from EXISTING parameters
+        var parameters = new Dictionary<string, object?>(Workspace.CurrentParameters);
+
+        // ✅ Only update what changed
+        parameters["Tab"] = tab;
+
+        Workspace.SetCurrentParameters(parameters);
+
+        Workspace.Notify();
+    }
+   
+    // =========================================================
+    // ACTIONS (stubbed for now)
+    private async Task NewEndorsement()
+    {
+        if (_currentPolicyId == null)
+            return;
+
+        var request = new CreateEndorsementRequest
+        {
+            Category = "NewBusiness",      // ✅ PascalCase
+            Type = "NewBusiness",          // ✅ matches enum
+            EffectiveDate = DateTime.UtcNow,
+            Reason = "Initial endorsement"
+        };
+
+        var id = await PolicyCommandService.CreateEndorsementAsync(
+            _currentPolicyId.Value,
+            request
+        );
+
+        Console.WriteLine($"Created endorsement {id}");
+
+        await LoadPolicyContext(); // reload summary
+    }
+
+    private async Task Approve()
+    {
+        if (_currentPolicyId == null || Summary == null)
+            return;
+
+        var endorsementId = Summary.LatestEndorsementId; // ✅ make sure this exists
+
+        if (endorsementId == null)
+            return;
+
+        await PolicyCommandService.ApproveEndorsementAsync(
+            _currentPolicyId.Value,
+            endorsementId.Value
+        );
+
+        await LoadPolicyContext(); // refresh UI
+    }
+
+    private async Task MakeEffective()
+    {
+        if (_currentPolicyId == null || Summary == null)
+        return;
+        Console.WriteLine("[PolicyShell] Make Endorsement Effective");
+
+        var endorsementId = Summary.LatestEndorsementId;
+
+        if (endorsementId == null)
+            return;
+
+        await PolicyCommandService.MakeEffectiveAsync(
+        _currentPolicyId.Value,
+        endorsementId.Value
+        );
+
+        await LoadPolicyContext();
+}    
+
+    private void Refresh()
+    {
+        LoadPolicyContext();
+        StateHasChanged();
+    }
+
+    private void BackToLanding()
+    {
+        Workspace.SetCurrentParameters(new Dictionary<string, object?>());
+        Workspace.Notify();
+    }
+
+    // =========================================================
+    // SAFE PARAMETER ACCESS
+    // =========================================================
+    private T Get<T>(string key)
+    {
+        var p = Workspace.CurrentParameters;
+
+        if (p.TryGetValue(key, out var value) && value is T typed)
+            return typed;
+
+        return default!;
+    }
+
+    public void Dispose()
+    {
+        Workspace.OnChange -= HandleWorkspaceChanged;
+    }
+  
+    private void HandleSummaryNavigation(string tab)
+    {
+        Console.WriteLine($"NAVIGATE FROM SUMMARY → {tab}");
+
+        SetTab(tab);
+    }
+
+    private string? _searchText;
+    private string? SearchText
+    {
+        get => _searchText;
+        set
+        {
+            _searchText = value;
+            ApplyFilters();   // ✅ runs automatically
+        }
+    }
+
+    private string? _sortColumn;
+    private bool _sortAscending = true;
+
+    private string? _selectedProduct;
+
+    private string? SelectedProduct
+    {
+        get => _selectedProduct;
+        set
+        {
+            _selectedProduct = value;
+
+            Console.WriteLine($"Selected Product → {_selectedProduct}");
+
+            ApplyFilters();   // ✅ THIS is what triggers filtering
+        }
+    }
+
+    private string? _selectedStatus;
+
+    private string? SelectedStatus
+    {
+        get => _selectedStatus;
+        set
+        {
+            _selectedStatus = value;
+
+            Console.WriteLine($"Selected Status → {_selectedStatus}");
+
+            ApplyFilters();   // ✅ THIS is what triggers filtering
+        }
+    }
+
+    private List<PolicyVm> AllPolicies = new();
+    private List<PolicyVm> FilteredPolicies = new();
+  
+    public string? ProductName { get; set; }
+
+    // Example product list (later from backend)
+    private List<string> ProductOptions = new()
+{
+    "Motor",
+    "Property",
+    "Marine",
+    "Liability"
+};
+    
+    private void ApplyFilters()
+    {
+        IEnumerable<PolicyVm> result = AllPolicies;
+
+        // ✅ Search
+        if (!string.IsNullOrWhiteSpace(_searchText))
+        {
+            var term = _searchText.ToLower();
+
+            result = result.Where(p =>
+                (!string.IsNullOrEmpty(p.PolicyNumber) &&
+                    p.PolicyNumber.ToLower().Contains(term)) ||
+
+                (!string.IsNullOrEmpty(p.CustomerName) &&
+                    p.CustomerName.ToLower().Contains(term))
+            );
+        }
+
+        // ✅ Product filter
+        if (!string.IsNullOrWhiteSpace(_selectedProduct))
+        {
+            result = result.Where(p =>
+                !string.IsNullOrEmpty(p.ProductName) &&
+                p.ProductName.Equals(_selectedProduct, StringComparison.OrdinalIgnoreCase)
+            );
+        }
+
+        // ✅ Status filter
+        if (!string.IsNullOrWhiteSpace(_selectedStatus))
+        {
+            result = result.Where(p =>
+                !string.IsNullOrEmpty(p.Status) &&
+                p.Status.Equals(_selectedStatus, StringComparison.OrdinalIgnoreCase)
+            );
+        }
+
+        // ✅ ✅ SORTING (MUST BE HERE — LAST STEP BEFORE TO LIST)
+        if (!string.IsNullOrWhiteSpace(_sortColumn))
+        {
+            result = _sortColumn switch
+            {
+                "PolicyNumber" => _sortAscending
+                    ? result.OrderBy(p => p.PolicyNumber)
+                    : result.OrderByDescending(p => p.PolicyNumber),
+
+                "CustomerName" => _sortAscending
+                    ? result.OrderBy(p => p.CustomerName)
+                    : result.OrderByDescending(p => p.CustomerName),
+
+                "Product" => _sortAscending
+                    ? result.OrderBy(p => p.ProductName)
+                    : result.OrderByDescending(p => p.ProductName),
+
+                "Status" => _sortAscending
+                    ? result.OrderBy(p => p.Status)
+                    : result.OrderByDescending(p => p.Status),
+
+                _ => result
+            };
+        }
+
+        // ✅ FINAL ASSIGNMENT
+        FilteredPolicies = result.ToList();
+
+        Console.WriteLine($"Sorted column: {_sortColumn}, asc: {_sortAscending}");
+    }
+    private void ClearFilters()
+    {
+        _searchText = null;
+        _selectedProduct = null;
+        _selectedStatus = null;
+
+        ApplyFilters();
+    }
+    private void SortBy(string column)
+    {
+        if (_sortColumn == column)
+        {
+            _sortAscending = !_sortAscending;  // toggle
+        }
+        else
+        {
+            _sortColumn = column;
+            _sortAscending = true;
+        }
+
+        ApplyFilters(); // ✅ reuse pipeline
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        AllPolicies = await PolicyQueryService.GetPoliciesAsync();
+        ApplyFilters();
+    }
+    
+    private void HandleChange()
+    {
+        InvokeAsync(StateHasChanged);
+    }
+   
+    private void OpenPolicy(PolicyVm policy)
+    {
+        // Console.WriteLine($"Opening policy: {policy.PolicyNumber}");
+    
+        Workspace.OpenModule("policy", new Dictionary<string, object?>
+        {
+            ["PolicyId"] = policy.PolicyId,
+            ["PolicyNumber"] = policy.PolicyNumber,
+            ["CustomerName"] = policy.CustomerName
+        });
+    }
+}

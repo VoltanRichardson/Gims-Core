@@ -16,12 +16,7 @@ public sealed class ClaimConfiguration : IEntityTypeConfiguration<Claim>
                .HasConversion<int>()
                .IsRequired();
 
-        builder.Property(x => x.LossDate)
-               .HasConversion(
-                   v => v.ToDateTime(TimeOnly.MinValue),
-                   v => DateOnly.FromDateTime(v))
-               .IsRequired();
-
+        builder.Property(x => x.LossDate).IsRequired();
         builder.Property(x => x.PolicyNumber).HasMaxLength(64).IsRequired();
         builder.Property(x => x.IncidentTypeCode).HasMaxLength(64).IsRequired();
         builder.Property(x => x.Description).HasMaxLength(2000).IsRequired();

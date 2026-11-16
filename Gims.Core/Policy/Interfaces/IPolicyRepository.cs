@@ -1,8 +1,10 @@
-﻿namespace Gims.Core.Policy.Interfaces;
+﻿using PolicyEntity = Gims.Core.Policy.Entities.Policy.Policy;
+
+namespace Gims.Core.Policy.Interfaces;
 
 public interface IPolicyRepository
 {
-    Task<Policyold?> GetByIdAsync(Guid id);
-    Task AddAsync(Policyold policy);
-    Task UpdateAsync(Policyold policy);
+    Task<PolicyEntity?> GetByIdAsync(Guid id);
+    Task AddAsync(PolicyEntity policy);
+    Task UpdateAsync(PolicyEntity policy);
 }

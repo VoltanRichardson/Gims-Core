@@ -1,6 +1,6 @@
 ﻿using System.Net.Http.Json;
-using Gims.App.SysMan.Dto;
 using Gims.Contracts.Dto;
+using Gims.Contracts.SysMan.Roles;
 
 namespace Gims.UI.Services
 {

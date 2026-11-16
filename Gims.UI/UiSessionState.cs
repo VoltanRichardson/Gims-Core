@@ -6,6 +6,8 @@ public class UiSessionState
     public List<string> RecentModules { get; set; } = new();
     public HashSet<string> UserPermissions { get; set; } = new();
 
+    public List<string> RecentActivity { get; set; } = new();
+
     // ✅ NEW: Persisted workspace tabs (business modules)
     // Stores module codes in the order they were opened/sorted
     public List<string> OpenBusinessModuleCodes { get; set; } = new();

@@ -3,16 +3,18 @@
 public class Organization : Party
 {
     public string LegalName { get; private set; } = string.Empty;
-    public string? TradingName { get; private set; }
+    public string? TradeName { get; private set; }
+    public ContactInfo ContactInfo { get; private set; }
 
     public Organization(
         string legalName,
-        string? tradingName,
+        string? tradeName,
         ContactInfo contactInfo)
-        : base(PartyType.Organization, tradingName ?? legalName, contactInfo)
+        : base(PartyType.Organization, legalName, contactInfo)
     {
         LegalName = legalName;
-        TradingName = tradingName;
+        TradeName = tradeName;
+        ContactInfo = contactInfo;
     }
 
     private Organization() { }

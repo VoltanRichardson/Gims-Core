@@ -13,8 +13,8 @@
 
   <ItemGroup>
     <Folder Include="Requests\Claims\" />
+    <Folder Include="SysMan\Services\" />
     <Folder Include="UI\Navigation\" />
-    <Folder Include="SysMan\" />
     <Folder Include="UI\ViewModels\" />
   </ItemGroup>
 

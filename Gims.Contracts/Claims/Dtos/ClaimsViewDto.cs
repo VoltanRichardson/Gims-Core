@@ -8,7 +8,7 @@ public sealed class ClaimViewDto
     public int StatusCode { get; set; }
     public string Status { get; set; } = string.Empty;
 
-    public DateOnly LossDate { get; set; }
+    public DateTime LossDate { get; set; }
     public string IncidentTypeCode { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
 

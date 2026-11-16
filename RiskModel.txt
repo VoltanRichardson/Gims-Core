@@ -1,0 +1,14 @@
+# Risk Model
+
+## Concepts
+
+### Correlation Group
+- Exposure grouping
+- NOT for financial posting
+
+### Risk Group
+- Financial pooling
+- Used for allocation
+
+## Rule
+Never mix CorrelationGroup and RiskGroup

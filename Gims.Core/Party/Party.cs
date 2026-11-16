@@ -1,22 +1,22 @@
 ﻿namespace Gims.Core.Party;
 
-public abstract class Party
+public class Party
 {
-    public Guid PartyId { get; protected set; } = Guid.NewGuid();
-    public PartyType PartyType { get; protected set; }
+    public Guid PartyId { get; private set; }
 
-    public string DisplayName { get; protected set; } = string.Empty;
+    public string PartyNumber { get; private set; }
 
-    public ContactInfo ContactInfo { get; protected set; }
-    public Address? Address { get; protected set; }
+    public PartyType PartyType { get; private set; }
 
-    public List<Identifier> Identifiers { get; private set; } = new();
-    protected Party(PartyType type, string displayName, ContactInfo contactInfo)
-    {
-        PartyType = type;
-        DisplayName = displayName;
-        ContactInfo = contactInfo;
-    }
+    public string DisplayName { get; private set; }
 
-    protected Party() { }
+    public PartyStatus Status { get; private set; }
+
+    private readonly List<Contact> _contacts = [];
+
+    private readonly List<Identifier> _identifiers = [];
+
+    private readonly List<PartyAddress> _addresses = [];
+
+    private readonly List<PartyRelationship> _relationships = [];
 }
